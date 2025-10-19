@@ -35,6 +35,8 @@ public class SudokuBoardTest {
             }
         }
 
+
+        //za duza petla
         // checking in every block of 3 by 3 cells
         for (int startRow = 0; startRow < 9; startRow += 3) {
             for (int startCol = 0; startCol < 9; startCol += 3) {

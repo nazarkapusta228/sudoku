@@ -78,6 +78,9 @@ public class SudokuBoard {
         return true;
     }
 
+
+
+    //zmienic na .toString()
     public void printBoard() {
         for (int row = 0; row < 9; row++) {
             for (int col = 0; col < 9; col++) {
