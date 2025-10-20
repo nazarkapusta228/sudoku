@@ -9,21 +9,48 @@ public class SudokuBoard {
     }
 
     public void setValue(int row, int col, int value) {
+        if (row < 0 || row > 8) {
+            throw new IllegalArgumentException("Board only has 9 rows. Row must be between 0 and 8.");
+        }
+        if (col < 0 || col > 8) {
+            throw new IllegalArgumentException("Board only has 9 columns. Column must be between 0 and 8.");
+        }
+        if (value < 0 || value > 9) {
+            throw new IllegalArgumentException("Value must be between 0 and 9.");
+        }
+
         board[row * 9 + col] = value;
     }
 
     public int getValue(int row, int col) {
+        if (row < 0 || row > 8) {
+            throw new IllegalArgumentException("Board only has 9 rows. Row must be between 0 and 8.");
+        }
+        if (col < 0 || col > 8) {
+            throw new IllegalArgumentException("Board only has 9 columns. Column must be between 0 and 8.");
+        }
+
         return board[row * 9 + col];
     }
 
     public boolean isValid(int row, int col, int num) {
+        if (row < 0 || row > 8) {
+            throw new IllegalArgumentException("Board only has 9 rows. Row must be between 0 and 8.");
+        }
+        if (col < 0 || col > 8) {
+            throw new IllegalArgumentException("Board only has 9 columns. Column must be between 0 and 8.");
+        }
+        if (num < 0 || num > 9) {
+            throw new IllegalArgumentException("Number must be between 0 and 9.");
+        }
+
         // check if the number already exists in the same row or column
         for (int i = 0; i < 9; i++) {
-            if (board[row * 9 + i] == num) {
+            if (getValue(row, i) == num) {
                 return false;
             }
 
-            if (board[i * 9 + col] == num) {
+            if (getValue(i, col) == num) {
                 return false;
             }
         }
@@ -34,12 +61,28 @@ public class SudokuBoard {
 
         for (int r = startRow; r < startRow + 3; r++) {
             for (int c = startCol; c < startCol + 3; c++) {
-                if (board[r * 9 + c] == num) {
+                if (getValue(r, c) == num) {
                     return false;
                 }
             }
         }
 
+        return true;
+    }
+
+    // check if the current board is valid according to Sudoku rules
+    public boolean checkBoard() {
+        for (int row = 0; row < 9; row++) {
+            for (int col = 0; col < 9; col++) {
+                int value = getValue(row, col);
+                setValue(row, col, 0);
+                if (!isValid(row, col, value)) {
+                    setValue(row, col, value);
+                    return false;
+                }
+                setValue(row, col, value);
+            }
+        }
         return true;
     }
 
