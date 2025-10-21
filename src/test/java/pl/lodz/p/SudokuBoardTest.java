@@ -92,7 +92,9 @@ public class SudokuBoardTest {
         SudokuBoard board = new SudokuBoard(solver);
 
         assertThrows(IllegalArgumentException.class, () -> board.setValue(-1, 0, 5));
+        assertThrows(IllegalArgumentException.class, () -> board.setValue(9, 0, 5));
         assertThrows(IllegalArgumentException.class, () -> board.setValue(0, 9, 5));
+        assertThrows(IllegalArgumentException.class, () -> board.setValue(0, -1, 5));
         assertThrows(IllegalArgumentException.class, () -> board.setValue(0, 0, 10));
         assertThrows(IllegalArgumentException.class, () -> board.setValue(0, 0, -1));
     }
@@ -103,7 +105,9 @@ public class SudokuBoardTest {
         SudokuBoard board = new SudokuBoard(solver);
 
         assertThrows(IllegalArgumentException.class, () -> board.getValue(-1, 0));
+        assertThrows(IllegalArgumentException.class, () -> board.getValue(9, 0));
         assertThrows(IllegalArgumentException.class, () -> board.getValue(0, 9));
+        assertThrows(IllegalArgumentException.class, () -> board.getValue(0, -1));
     }
 
     @Test
@@ -128,7 +132,9 @@ public class SudokuBoardTest {
         SudokuBoard board = new SudokuBoard(solver);
 
         assertThrows(IllegalArgumentException.class, () -> board.isValid(-1, 0, 5));
+        assertThrows(IllegalArgumentException.class, () -> board.isValid(9, 0, 5));
         assertThrows(IllegalArgumentException.class, () -> board.isValid(0, 9, 5));
+        assertThrows(IllegalArgumentException.class, () -> board.isValid(0, -1, 5));
         assertThrows(IllegalArgumentException.class, () -> board.isValid(0, 0, -1));
         assertThrows(IllegalArgumentException.class, () -> board.isValid(0, 0, 10));
     }
