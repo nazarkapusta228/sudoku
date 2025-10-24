@@ -8,16 +8,15 @@ public class SudokuField {
     }
 
     public void setFieldValue(int value){
+        if (value < 0 || value > 9) {
+            throw new IllegalArgumentException("Value must be between 0 and 9.");
+        }
+
         this.value = value;
     }
-
 
     public SudokuField(){
         this.value = 0;
     }
 
-
-    public SudokuField(int value){
-        this.value = value;
-    }
 }

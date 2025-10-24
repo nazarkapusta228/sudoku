@@ -1,11 +1,14 @@
 package pl.lodz.p;
 
-import java.util.List;
-import java.util.ArrayList;
-
 public class SudokuRow extends SudokuVerifier{
+    private final SudokuField[] row = new SudokuField[9];
 
-    public boolean verify(){
-        return true;
+    public SudokuRow(SudokuField[] fields) {
+        super(fields);
+        if (fields.length != 9) {
+            throw new IllegalArgumentException("Row must have 9 fields");
+        }
+        System.arraycopy(fields, 0, this.row, 0, 9);
     }
+
 }

@@ -1,9 +1,14 @@
 package pl.lodz.p;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class SudokuBox extends SudokuVerifier{
-    private final List<SudokuField> box  = new ArrayList<>();
+    private final SudokuField[] box = new SudokuField[9];
+
+    public SudokuBox(SudokuField[] fields) {
+        super(fields);
+        if (fields.length != 9) {
+            throw new IllegalArgumentException("Box must have 9 fields");
+        }
+        System.arraycopy(fields, 0, this.box, 0, 9);
+    }
 
 }

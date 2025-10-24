@@ -50,7 +50,7 @@ public class BacktrackingSudokuSolver implements SudokuSolver {
         // Try each number in the current cell
         for (int num : numbers) {
             if (board.isValid(row, col, num)) {
-                board.setValue(row, col, num);
+                board.set(row, col, num);
 
                 // Recursively fill the next cell
                 if (fill(board, index + 1)) {
@@ -58,7 +58,7 @@ public class BacktrackingSudokuSolver implements SudokuSolver {
                 }
 
                 // Backtrack if filling failed
-                board.setValue(row, col, 0);
+                board.set(row, col, 0);
             }
         }
 
