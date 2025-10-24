@@ -4,6 +4,14 @@ public class SudokuBoard {
     private final SudokuSolver solver;   // dependency injected via interface
     private final int[] board = new int[81];
 
+    //zad 4
+    private final SudokuField[] board1 = new SudokuField[81];
+    private final SudokuColumn[] column = new SudokuColumn[9];
+    private final SudokuRow[] row = new SudokuRow[9];
+    private final SudokuBox[] box = new SudokuBox[9];
+
+
+
     public SudokuBoard(SudokuSolver solver) {
         this.solver = solver;
     }
@@ -85,6 +93,21 @@ public class SudokuBoard {
         }
         return true;
     }
+
+    //zad 4
+    public SudokuRow getRow(int col){
+        return null;
+    }
+    public SudokuColumn getColumn(int row){
+        return null;
+    }
+    public SudokuBox getBox(int row, int col){
+        return null;
+    }
+
+
+
+
 
     // now solveGame() simply delegates solving to the injected solver
     public void solveGame() {
