@@ -115,16 +115,24 @@ public class SudokuBoard {
 
     // check if the current board is valid according to Sudoku rules
     public boolean checkBoard() {
+
         for (int i = 0; i < 9; i++) {
-            if (!rows[i].verify() || !columns[i].verify() || !boxes[i].verify()) {
+            if (!rows[i].verify()) {
+                return false;
+            }
+            if (!columns[i].verify()) {
+                return false;
+            }
+            if (!boxes[i].verify()) {
                 return false;
             }
         }
+
         return true;
     }
 
     //zad 4
-    public SudokuRow getRow(int y){
+    public SudokuRow getRow(int y) {
         if (y < 0 || y > 8) {
             throw new IllegalArgumentException("Board only has 9 columns. Column must be between 0 and 8.");
         }
@@ -132,7 +140,7 @@ public class SudokuBoard {
         return rows[y];
     }
 
-    public SudokuColumn getColumn(int x){
+    public SudokuColumn getColumn(int x) {
         if (x < 0 || x > 8) {
             throw new IllegalArgumentException("Board only has 9 rows. Row must be between 0 and 8.");
         }
@@ -140,7 +148,7 @@ public class SudokuBoard {
         return columns[x];
     }
 
-    public SudokuBox getBox(int x, int y){
+    public SudokuBox getBox(int x, int y) {
         if (x < 0 || x > 8) {
             throw new IllegalArgumentException("Board only has 9 rows. Row must be between 0 and 8.");
         }

@@ -15,10 +15,6 @@ public abstract class SudokuVerifier {
         for (SudokuField field : fields) {
             int value = field.getFieldValue();
 
-            if (value == 0) {
-                continue;
-            }
-
             if (numbers.contains(value)) {
                 return false;
             }

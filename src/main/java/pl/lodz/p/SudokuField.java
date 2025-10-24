@@ -3,19 +3,15 @@ package pl.lodz.p;
 public class SudokuField {
     private int value;
 
-    public int getFieldValue(){
+    public int getFieldValue() {
         return value;
     }
 
-    public void setFieldValue(int value){
-        if (value < 0 || value > 9) {
-            throw new IllegalArgumentException("Value must be between 0 and 9.");
-        }
-
+    public void setFieldValue(int value) {
         this.value = value;
     }
 
-    public SudokuField(){
+    public SudokuField() {
         this.value = 0;
     }
 

@@ -117,6 +117,7 @@ public class SudokuBoardTest {
 
         board.set(0, 0, 5);
 
+
         assertFalse(board.isValid(0, 1, 5));
 
         assertFalse(board.isValid(1, 0, 5));
@@ -124,6 +125,8 @@ public class SudokuBoardTest {
         assertFalse(board.isValid(1, 1, 5));
 
         assertTrue(board.isValid(0, 1, 3));
+
+
     }
 
     @Test
@@ -150,4 +153,96 @@ public class SudokuBoardTest {
         board.set(0, 0, board.get(0, 1));
         assertFalse(board.checkBoard(), "Board with duplicates should be invalid");
     }
-}
+
+    @Test
+    public void testSetFieldValueThrowsExceptionForInvalidInput() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+
+        assertThrows(IllegalArgumentException.class, () -> board.set(0, 0, -1));
+        assertThrows(IllegalArgumentException.class, () -> board.set(0, 0, 10));
+    }
+
+
+
+    @Test
+    public void testGetRowReturnProperObjects() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+
+        assertNotNull(board.getRow(0));
+
+        assertThrows(IllegalArgumentException.class, () -> board.getRow(9));
+        assertThrows(IllegalArgumentException.class, () -> board.getRow(-1));
+    }
+
+    @Test
+    public void testGetColumnReturnProperObjects() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+
+        assertNotNull(board.getColumn(0));
+
+        assertThrows(IllegalArgumentException.class, () -> board.getColumn(9));
+        assertThrows(IllegalArgumentException.class, () -> board.getColumn(-1));
+    }
+
+    @Test
+    public void testGetBoxReturnProperObjects() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+
+        assertNotNull(board.getBox(0, 0));
+
+        assertThrows(IllegalArgumentException.class, () -> board.getBox(-1, 0));
+        assertThrows(IllegalArgumentException.class, () -> board.getBox(9, 0));
+        assertThrows(IllegalArgumentException.class, () -> board.getBox(0, -1));
+        assertThrows(IllegalArgumentException.class, () -> board.getBox(0, 9));
+    }
+
+    @Test
+    void checkBoardReturnsFalseForRowDuplicate() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+        board.solveGame();
+
+        int value = board.get(8, 4);
+        board.set(7, 4, value);
+
+        assertFalse(board.checkBoard());
+    }
+
+    @Test
+    void checkBoardReturnsFalseForColumnDuplicate() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+        board.solveGame();
+
+        int value = board.get(3, 6);
+        board.set(3, 7, value);
+
+        assertFalse(board.checkBoard());
+    }
+
+    @Test
+    void checkBoardReturnsFalseForBoxDuplicate() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+        board.solveGame();
+
+        int value = board.get(2, 3);
+        board.set(2, 4, value);
+
+        assertFalse(board.checkBoard());
+    }
+
+    @Test
+    void checkBoardReturnsTrueForValidBoard() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board = new SudokuBoard(solver);
+        board.solveGame();
+        assertTrue(board.checkBoard(), "Solved board should be valid");
+    }
+
+    }
+
