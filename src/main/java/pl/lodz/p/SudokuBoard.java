@@ -114,7 +114,7 @@ public class SudokuBoard {
     }
 
     // check if the current board is valid according to Sudoku rules
-    public boolean checkBoard() {
+    private boolean checkBoard() {
 
         for (int i = 0; i < 9; i++) {
             if (!rows[i].verify()) {
@@ -129,6 +129,10 @@ public class SudokuBoard {
         }
 
         return true;
+    }
+
+    public boolean isBoardValid() {
+        return checkBoard();
     }
 
     //zad 4

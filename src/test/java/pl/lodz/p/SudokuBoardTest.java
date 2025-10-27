@@ -148,10 +148,10 @@ public class SudokuBoardTest {
         SudokuBoard board = new SudokuBoard(solver);
 
         board.solveGame();
-        assertTrue(board.checkBoard(), "Solved board should be valid");
+       assertTrue(board.isBoardValid(), "Solved board should be valid");
 
         board.set(0, 0, board.get(0, 1));
-        assertFalse(board.checkBoard(), "Board with duplicates should be invalid");
+        assertFalse(board.isBoardValid(), "Board with duplicates should be invalid");
     }
 
     @Test
@@ -209,7 +209,7 @@ public class SudokuBoardTest {
         int value = board.get(8, 4);
         board.set(7, 4, value);
 
-        assertFalse(board.checkBoard());
+        assertFalse(board.isBoardValid());
     }
 
     @Test
@@ -221,7 +221,7 @@ public class SudokuBoardTest {
         int value = board.get(3, 6);
         board.set(3, 7, value);
 
-        assertFalse(board.checkBoard());
+        assertFalse(board.isBoardValid());
     }
 
     @Test
@@ -233,7 +233,7 @@ public class SudokuBoardTest {
         int value = board.get(2, 3);
         board.set(2, 4, value);
 
-        assertFalse(board.checkBoard());
+        assertFalse(board.isBoardValid());
     }
 
     @Test
@@ -241,7 +241,7 @@ public class SudokuBoardTest {
         SudokuSolver solver = new BacktrackingSudokuSolver();
         SudokuBoard board = new SudokuBoard(solver);
         board.solveGame();
-        assertTrue(board.checkBoard(), "Solved board should be valid");
+        assertTrue(board.isBoardValid(), "Solved board should be valid");
     }
 
     }
