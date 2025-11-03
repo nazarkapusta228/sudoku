@@ -1,12 +1,12 @@
 package pl.lodz.p;
 
+import java.util.List;
+
 public class SudokuBox extends SudokuVerifier {
-    private final SudokuField[] box = new SudokuField[9];
+    private final List<SudokuField> box;
 
-    public SudokuBox(SudokuField[] fields) {
+    public SudokuBox(List<SudokuField> fields) {
         super(fields);
-
-        System.arraycopy(fields, 0, this.box, 0, 9);
+        this.box = fields;
     }
-
 }

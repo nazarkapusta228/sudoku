@@ -1,6 +1,7 @@
 package pl.lodz.p;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -41,10 +42,7 @@ public class BacktrackingSudokuSolver implements SudokuSolver {
         int col = index % 9;
 
         // Create a randomized list of numbers from 1 to 9
-        List<Integer> numbers = new ArrayList<>();
-        for (int n = 1; n <= 9; n++) {
-            numbers.add(n);
-        }
+        List<Integer> numbers = new ArrayList<>(Arrays.asList(1,2,3,4,5,6,7,8,9));
         Collections.shuffle(numbers);
 
         // Try each number in the current cell

@@ -1,12 +1,12 @@
 package pl.lodz.p;
 
+import java.util.List;
+
 public class SudokuColumn extends SudokuVerifier {
-    private final  SudokuField[] column = new SudokuField[9];
+    private final List<SudokuField> column;
 
-    public SudokuColumn(SudokuField[] fields) {
+    public SudokuColumn(List<SudokuField> fields) {
         super(fields);
-
-        System.arraycopy(fields, 0, this.column, 0, 9);
+        this.column = fields;
     }
-
 }
