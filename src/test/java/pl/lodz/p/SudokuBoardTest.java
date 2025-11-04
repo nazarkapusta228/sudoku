@@ -2,8 +2,8 @@ package pl.lodz.p;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,34 +17,31 @@ public class SudokuBoardTest {
 
         // check all rows for duplicates and valid numbers
         for (int row = 0; row < 9; row++) {
-            List<Integer> numbers = new ArrayList<>();
+            Set<Integer> numbers = new HashSet<>();
             for (int col = 0; col < 9; col++) {
                 int num = board.get(row, col);
                 assertTrue(num >= 1 && num <= 9, "Number has to be between 1 and 9");
-                assertFalse(numbers.contains(num), "The number is not unique in row");
-                numbers.add(num);
+                assertTrue(numbers.add(num), "The number is not unique in row");
             }
         }
 
         // check all columns for duplicates
         for (int col = 0; col < 9; col++) {
-            List<Integer> numbers = new ArrayList<>();
+            Set<Integer> numbers = new HashSet<>();
             for (int row = 0; row < 9; row++) {
                 int num = board.get(row, col);
-                assertFalse(numbers.contains(num), "The number is not unique in column");
-                numbers.add(num);
+                assertTrue(numbers.add(num), "The number is not unique in column");
             }
         }
 
         // check all 3x3 blocks for duplicates
         for (int startRow = 0; startRow < 9; startRow += 3) {
             for (int startCol = 0; startCol < 9; startCol += 3) {
-                List<Integer> numbers = new ArrayList<>();
+                Set<Integer> numbers = new HashSet<>();
                 for (int r = startRow; r < startRow + 3; r++) {
                     for (int c = startCol; c < startCol + 3; c++) {
                         int num = board.get(r, c);
-                        assertFalse(numbers.contains(num), "The number is not unique in 3x3 block");
-                        numbers.add(num);
+                        assertTrue(numbers.add(num), "The number is not unique in 3x3 block");
                     }
                 }
             }
@@ -117,16 +114,10 @@ public class SudokuBoardTest {
 
         board.set(0, 0, 5);
 
-
         assertFalse(board.isValid(0, 1, 5));
-
         assertFalse(board.isValid(1, 0, 5));
-
         assertFalse(board.isValid(1, 1, 5));
-
         assertTrue(board.isValid(0, 1, 3));
-
-
     }
 
     @Test
@@ -148,7 +139,7 @@ public class SudokuBoardTest {
         SudokuBoard board = new SudokuBoard(solver);
 
         board.solveGame();
-       assertTrue(board.isBoardValid(), "Solved board should be valid");
+        assertTrue(board.isBoardValid(), "Solved board should be valid");
 
         board.set(0, 0, board.get(0, 1));
         assertFalse(board.isBoardValid(), "Board with duplicates should be invalid");
@@ -162,8 +153,6 @@ public class SudokuBoardTest {
         assertThrows(IllegalArgumentException.class, () -> board.set(0, 0, -1));
         assertThrows(IllegalArgumentException.class, () -> board.set(0, 0, 10));
     }
-
-
 
     @Test
     public void testGetRowReturnProperObjects() {
@@ -243,6 +232,4 @@ public class SudokuBoardTest {
         board.solveGame();
         assertTrue(board.isBoardValid(), "Solved board should be valid");
     }
-
-    }
-
+}

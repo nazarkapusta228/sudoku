@@ -3,26 +3,26 @@ package pl.lodz.p;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class SudokuFieldTest {
+class SudokuFieldTest {
 
     @Test
-    public void testDefaultValueIsZero() {
-        SudokuField field = new SudokuField();
-        assertEquals(0, field.getFieldValue());
+    void defaultValueShouldBeZero() {
+        assertEquals(0, new SudokuField().getFieldValue());
     }
 
     @Test
-    public void testSetAndGetValue() {
+    void shouldSetAndGetValue() {
         SudokuField field = new SudokuField();
         field.setFieldValue(5);
         assertEquals(5, field.getFieldValue());
     }
 
     @Test
-    public void testSetInvalidValueThrowsException() {
+    void shouldThrowExceptionForInvalidValue() {
         SudokuField field = new SudokuField();
-
-        assertThrows(IllegalArgumentException.class, () -> field.setFieldValue(-1));
-        assertThrows(IllegalArgumentException.class, () -> field.setFieldValue(10));
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> field.setFieldValue(-1)),
+                () -> assertThrows(IllegalArgumentException.class, () -> field.setFieldValue(10))
+        );
     }
 }
