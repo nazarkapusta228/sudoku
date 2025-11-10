@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
+
+<GridPane xmlns:fx="http://javafx.com/fxml"
+          fx:controller="pl.lodz.p.SudokuApp"
+          hgap="5" vgap="5">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+
+    <!-- 9x9 Buttons для Sudoku -->
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="0" fx:id="btn00"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="1" fx:id="btn01"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="2" fx:id="btn02"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="3" fx:id="btn03"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="4" fx:id="btn04"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="5" fx:id="btn05"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="6" fx:id="btn06"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="7" fx:id="btn07"/>
+    <Button text="0" GridPane.rowIndex="0" GridPane.columnIndex="8" fx:id="btn08"/>
+
+    <!-- Другий ряд -->
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="0" fx:id="btn10"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="1" fx:id="btn11"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="2" fx:id="btn12"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="3" fx:id="btn13"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="4" fx:id="btn14"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="5" fx:id="btn15"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="6" fx:id="btn16"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="7" fx:id="btn17"/>
+    <Button text="0" GridPane.rowIndex="1" GridPane.columnIndex="8" fx:id="btn18"/>
+
+    <!-- Додайте решту рядків за аналогією -->
+</GridPane>

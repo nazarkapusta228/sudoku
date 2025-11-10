@@ -232,4 +232,31 @@ public class SudokuBoardTest {
         board.solveGame();
         assertTrue(board.isBoardValid(), "Solved board should be valid");
     }
+
+    @Test
+    void testEqualsHashCodeToString() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard board1 = new SudokuBoard(solver);
+        SudokuBoard board2 = new SudokuBoard(solver);
+
+        board1.solveGame();
+        board2.solveGame();
+
+        // equals та hashCode для різних об'єктів з різними значеннями
+        assertNotEquals(board1, board2);
+        assertNotEquals(board1.hashCode(), board2.hashCode());
+
+        // equals для самого себе
+        assertEquals(board1, board1);
+        assertEquals(board1.hashCode(), board1.hashCode());
+
+        // equals для null та іншого типу
+        assertNotEquals(board1, null);
+        assertNotEquals(board1, "some string");
+
+        // toString не пустий і містить "board"
+        String str = board1.toString();
+        assertNotNull(str);
+        assertTrue(str.contains("board"));
+    }
 }

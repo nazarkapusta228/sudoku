@@ -1,5 +1,10 @@
 package pl.lodz.p;
 
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
 public class SudokuField {
     private int value;
 
@@ -19,4 +24,32 @@ public class SudokuField {
         this.value = 0;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof SudokuField)) {
+            return false;
+        }
+        SudokuField other = (SudokuField) obj;
+
+        return new EqualsBuilder()
+                .append(value, other.value)
+                .isEquals();
+    }
+
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder(17, 37)
+                .append(value)
+                .toHashCode();
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this, ToStringStyle.SHORT_PREFIX_STYLE)
+                .append("value", value)
+                .toString();
+    }
 }
