@@ -147,20 +147,14 @@ public class SudokuBoard {
         }
         SudokuBoard other = (SudokuBoard) obj;
         return new EqualsBuilder()
-                .append(board, other.board)
-                .append(rows, other.rows)
-                .append(columns, other.columns)
-                .append(boxes, other.boxes)
+                .append(board, other.board) // ТІЛЬКИ board - інші поля похідні
                 .isEquals();
     }
 
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(board)
-                .append(rows)
-                .append(columns)
-                .append(boxes)
+                .append(board) // ТІЛЬКИ board - інші поля похідні
                 .toHashCode();
     }
 
@@ -168,10 +162,7 @@ public class SudokuBoard {
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.SHORT_PREFIX_STYLE)
                 .append("board", board)
-                .append("rows", rows)
-                .append("columns", columns)
-                .append("boxes", boxes)
-                .toString();
+                .toString(); // ТІЛЬКИ board для простоти
     }
 }
 
