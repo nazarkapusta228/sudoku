@@ -21,6 +21,13 @@ class SudokuVerifierMethodsTest {
     private SudokuBox box2;
     private SudokuBox box3;
 
+    // Внутрішній клас для покриття абстрактного SudokuVerifier
+    static class SudokuVerifierConcrete extends SudokuVerifier {
+        SudokuVerifierConcrete(List<SudokuField> fields) {
+            super(fields);
+        }
+    }
+
     @BeforeEach
     void setUp() {
         List<SudokuField> fields1 = IntStream.range(0, 9)
@@ -56,62 +63,61 @@ class SudokuVerifierMethodsTest {
     }
 
     @Test
+    void equalsHashCodeToStringCoverageForVerifier() {
+        List<SudokuField> fields = IntStream.range(0, 9)
+                .mapToObj(i -> {
+                    SudokuField f = new SudokuField();
+                    f.setFieldValue(i);
+                    return f;
+                })
+                .collect(Collectors.toList());
+
+        SudokuVerifier verifier1 = new SudokuVerifierConcrete(fields);
+        SudokuVerifier verifier2 = new SudokuVerifierConcrete(fields);
+
+        // equals
+        assertEquals(verifier1, verifier2);
+        assertEquals(verifier1, verifier1);
+        assertNotEquals(verifier1, null);
+        assertNotEquals(verifier1, "string");
+
+        // hashCode
+        assertEquals(verifier1.hashCode(), verifier2.hashCode());
+
+        // toString
+        String str = verifier1.toString();
+        assertTrue(str.contains("fields"));
+    }
+
+    @Test
     void equalsShouldWorkCorrectlyForRows() {
-        // два об'єкти з однаковими значеннями мають бути рівні
         assertEquals(row1, row2);
-
-        // різні значення => не рівні
         assertNotEquals(row3, row1);
-
-        // об'єкт має бути рівний самому собі
         assertEquals(row1, row1);
-
-        // перевірка null
         assertNotEquals(row1, null);
-
-        // перевірка об'єкта іншого типу
         assertNotEquals(row1, "some string");
     }
 
     @Test
     void equalsShouldWorkCorrectlyForColumns() {
-        // два об'єкти з однаковими значеннями мають бути рівні
         assertEquals(column1, column2);
-
-        // різні значення => не рівні
         assertNotEquals(column3, column1);
-
-        // об'єкт має бути рівний самому собі
         assertEquals(column1, column1);
-
-        // перевірка null
         assertNotEquals(column1, null);
-
-        // перевірка об'єкта іншого типу
         assertNotEquals(column1, "some string");
     }
 
     @Test
     void equalsShouldWorkCorrectlyForBoxes() {
-        // два об'єкти з однаковими значеннями мають бути рівні
         assertEquals(box1, box2);
-
-        // різні значення => не рівні
         assertNotEquals(box3, box1);
-
-        // об'єкт має бути рівний самому собі
         assertEquals(box1, box1);
-
-        // перевірка null
         assertNotEquals(box1, null);
-
-        // перевірка об'єкта іншого типу
         assertNotEquals(box1, "some string");
     }
 
     @Test
     void differentTypesShouldNotBeEqual() {
-        // Різні типи не повинні бути рівні навіть з однаковими полями
         assertNotEquals(row1, column1);
         assertNotEquals(row1, box1);
         assertNotEquals(column1, box1);
@@ -120,20 +126,20 @@ class SudokuVerifierMethodsTest {
 
     @Test
     void hashCodeShouldBeConsistentWithEqualsForRows() {
-        assertEquals(row1.hashCode(), row2.hashCode()); // однакові об'єкти => однаковий hashCode
-        assertNotEquals(row1.hashCode(), row3.hashCode()); // різні об'єкти => різні hashCode
+        assertEquals(row1.hashCode(), row2.hashCode());
+        assertNotEquals(row1.hashCode(), row3.hashCode());
     }
 
     @Test
     void hashCodeShouldBeConsistentWithEqualsForColumns() {
-        assertEquals(column1.hashCode(), column2.hashCode()); // однакові об'єкти => однаковий hashCode
-        assertNotEquals(column1.hashCode(), column3.hashCode()); // різні об'єкти => різні hashCode
+        assertEquals(column1.hashCode(), column2.hashCode());
+        assertNotEquals(column1.hashCode(), column3.hashCode());
     }
 
     @Test
     void hashCodeShouldBeConsistentWithEqualsForBoxes() {
-        assertEquals(box1.hashCode(), box2.hashCode()); // однакові об'єкти => однаковий hashCode
-        assertNotEquals(box1.hashCode(), box3.hashCode()); // різні об'єкти => різні hashCode
+        assertEquals(box1.hashCode(), box2.hashCode());
+        assertNotEquals(box1.hashCode(), box3.hashCode());
     }
 
     @Test
@@ -159,13 +165,9 @@ class SudokuVerifierMethodsTest {
 
     @Test
     void verifyShouldWorkCorrectlyForRows() {
-        // Порожні рядки з усіма 0 мають бути невалідні за вашою логікою
-        assertFalse(row1.verify()); // ЗМІНИТИ на false
-
-        // Рядок з усіма 1 має бути невалідний (дублікати)
+        assertFalse(row1.verify());
         assertFalse(row3.verify());
 
-        // Створимо валідний рядок
         List<SudokuField> validFields = IntStream.range(1, 10)
                 .mapToObj(i -> {
                     SudokuField f = new SudokuField();
@@ -179,19 +181,13 @@ class SudokuVerifierMethodsTest {
 
     @Test
     void verifyShouldWorkCorrectlyForColumns() {
-        // Порожні колонки з усіма 0 мають бути невалідні
-        assertFalse(column1.verify()); // ЗМІНИТИ на false
-
-        // Колонка з усіма 1 має бути невалідний (дублікати)
+        assertFalse(column1.verify());
         assertFalse(column3.verify());
     }
 
     @Test
     void verifyShouldWorkCorrectlyForBoxes() {
-        // Порожні бокси з усіма 0 мають бути невалідні
-        assertFalse(box1.verify()); // ЗМІНИТИ на false
-
-        // Бокс з усіма 1 має бути невалідний (дублікати)
+        assertFalse(box1.verify());
         assertFalse(box3.verify());
     }
 }

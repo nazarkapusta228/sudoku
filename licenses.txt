@@ -1,0 +1,47 @@
+Licencje użytych bibliotek:
+
+Apache Commons Lang3
+Licencja: Apache License 2.0
+Opis: Biblioteka od Apache Foundation rozszerzająca standardową bibliotekę Javy o dodatkowe funkcje do pracy z obiektami, łańcuchami znaków i liczbami.
+Link: https://www.apache.org/licenses/LICENSE-2.0
+
+Zgodność z MIT: TAK
+
+JUnit 5
+Licencja: Eclipse Public License 2.0
+Opis: Framework do testów jednostkowych. EPL 2.0 dopuszcza użycie w projektach o dowolnej licencji, jeśli testy nie są dystrybuowane razem z aplikacją.
+Link: https://www.eclipse.org/legal/epl-2.0/
+
+Zgodność z MIT: TAK
+
+JavaFX
+Licencja: GPL v2 z Classpath Exception
+Opis: Oficjalny framework graficzny Javy. Dzięki wyjątkowi Classpath Exception może być używany w projektach o innych licencjach, w tym MIT.
+Link: https://openjdk.org/legal/gplv2+ce.html
+
+Zgodność z MIT: TAK
+
+Checkstyle
+Licencja: LGPL 2.1
+Opis: Narzędzie analizujące kod źródłowy pod kątem zgodności ze standardami programistycznymi. LGPL pozwala na użycie w projektach MIT pod warunkiem niełączenia kodu statycznie.
+Link: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+Zgodność z MIT: TAK
+
+JaCoCo
+Licencja: Eclipse Public License 2.0
+Opis: Narzędzie do pomiaru pokrycia testami jednostkowymi. EPL 2.0 jest kompatybilna z MIT przy zachowaniu informacji o prawach autorskich.
+Link: https://www.eclipse.org/legal/epl-2.0/
+
+Zgodność z MIT: TAK
+
+PMD
+Licencja: Apache License 2.0
+Opis: Statyczny analizator kodu źródłowego wykrywający błędy, duplikaty i nieoptymalne konstrukcje.
+Link: https://www.apache.org/licenses/LICENSE-2.0
+
+Zgodność z MIT: TAK
+
+Wszystkie powyższe biblioteki są zgodne z MIT License zastosowaną w projekcie Sudoku.
+Pozwalają na dowolne użycie, modyfikację i dystrybucję kodu, o ile zachowane zostaną informacje o autorach i licencjach oryginalnych komponentów.
+Projekt jest więc w pełni zgodny z zasadami otwartego oprogramowania (open-source).
