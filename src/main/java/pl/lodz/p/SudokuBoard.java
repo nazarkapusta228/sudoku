@@ -86,8 +86,8 @@ public class SudokuBoard {
             }
         }
 
-        int startRow = (row / 3) * 3;
-        int startCol = (col / 3) * 3;
+        int startRow = row / 3 * 3;
+        int startCol = col / 3 * 3;
 
         for (int r = startRow; r < startRow + 3; r++) {
             for (int c = startCol; c < startCol + 3; c++) {
@@ -130,7 +130,7 @@ public class SudokuBoard {
         if (x < 0 || x > 8 || y < 0 || y > 8) {
             throw new IllegalArgumentException("Invalid row or column.");
         }
-        return boxes.get((x / 3) * 3 + (y / 3));
+        return boxes.get(x / 3 * 3 + (y / 3));
     }
 
     public void solveGame() {

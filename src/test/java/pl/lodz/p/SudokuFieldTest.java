@@ -33,11 +33,11 @@ class SudokuFieldTest {
         SudokuField field3 = new SudokuField();
         field3.setFieldValue(1);
 
-        assertEquals(field1, field2);         // два об’єкти з однаковим значенням
-        assertNotEquals(field1, field3);      // різні значення
-        assertNotEquals(field1, null);        // null
-        assertNotEquals(field1, "string");    // інший тип
-        assertEquals(field1, field1);         // об’єкт рівний самому собі
+        assertEquals(field1, field2);
+        assertNotEquals(field1, field3);
+        assertNotEquals(field1, null);
+        assertNotEquals(field1, "string");
+        assertEquals(field1, field1);
     }
 
     @Test
@@ -47,8 +47,8 @@ class SudokuFieldTest {
         SudokuField field3 = new SudokuField();
         field3.setFieldValue(1);
 
-        assertEquals(field1.hashCode(), field2.hashCode());  // рівні об’єкти => однаковий hashCode
-        assertNotEquals(field1.hashCode(), field3.hashCode());// різні об’єкти => різні hashCode (можливо)
+        assertEquals(field1.hashCode(), field2.hashCode());
+        assertNotEquals(field1.hashCode(), field3.hashCode());
     }
 
     @Test

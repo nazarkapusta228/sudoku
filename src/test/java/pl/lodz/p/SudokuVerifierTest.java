@@ -21,7 +21,6 @@ class SudokuVerifierMethodsTest {
     private SudokuBox box2;
     private SudokuBox box3;
 
-    // Внутрішній клас для покриття абстрактного SudokuVerifier
     static class SudokuVerifierConcrete extends SudokuVerifier {
         SudokuVerifierConcrete(List<SudokuField> fields) {
             super(fields);
@@ -46,17 +45,14 @@ class SudokuVerifierMethodsTest {
                 })
                 .collect(Collectors.toList());
 
-        // Ініціалізація рядків
         row1 = new SudokuRow(fields1);
         row2 = new SudokuRow(fields2);
         row3 = new SudokuRow(fields3);
 
-        // Ініціалізація колонок
         column1 = new SudokuColumn(fields1);
         column2 = new SudokuColumn(fields2);
         column3 = new SudokuColumn(fields3);
 
-        // Ініціалізація боксів
         box1 = new SudokuBox(fields1);
         box2 = new SudokuBox(fields2);
         box3 = new SudokuBox(fields3);

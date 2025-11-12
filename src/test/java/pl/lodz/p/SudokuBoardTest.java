@@ -242,7 +242,6 @@ public class SudokuBoardTest {
         board1.solveGame();
         board2.solveGame();
 
-        // equals та hashCode для різних об'єктів з різними значеннями
         assertNotEquals(board1, board2);
         assertNotEquals(board1.hashCode(), board2.hashCode());
 
