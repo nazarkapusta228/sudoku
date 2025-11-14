@@ -5,12 +5,17 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 
 
-public abstract class SudokuVerifier {
+public abstract class SudokuVerifier implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     protected final List<SudokuField> fields;
 
     SudokuVerifier(List<SudokuField> fields) {

@@ -5,7 +5,13 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
-public class SudokuField {
+import java.io.Serial;
+import java.io.Serializable;
+
+public class SudokuField implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private int value;
 
     public int getFieldValue() {

@@ -1,5 +1,7 @@
 package pl.lodz.p;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -13,7 +15,9 @@ import java.util.List;
  * possible numbers (1–9) in a randomized order for each empty cell until
  * the whole board is valid and completely filled.
  */
-public class BacktrackingSudokuSolver implements SudokuSolver {
+public class BacktrackingSudokuSolver implements SudokuSolver, Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     @Override
     public void solve(SudokuBoard board) {
