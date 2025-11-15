@@ -1,4 +1,4 @@
-package pl.lodz.p.dao;
+package pl.lodz.p;
 
 import java.util.List;
 

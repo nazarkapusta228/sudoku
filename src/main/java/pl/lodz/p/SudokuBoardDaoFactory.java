@@ -1,6 +1,4 @@
-package pl.lodz.p.dao;
-
-import pl.lodz.p.SudokuBoard;
+package pl.lodz.p;
 
 public class SudokuBoardDaoFactory {
 
