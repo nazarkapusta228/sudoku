@@ -245,17 +245,40 @@ public class SudokuBoardTest {
         assertNotEquals(board1, board2);
         assertNotEquals(board1.hashCode(), board2.hashCode());
 
-        // equals для самого себе
+        // equals for itself
         assertEquals(board1, board1);
         assertEquals(board1.hashCode(), board1.hashCode());
 
-        // equals для null та іншого типу
-        assertNotEquals(board1, null);
-        assertNotEquals(board1, "some string");
+        // equals for null and for another type
+        assertNotEquals(null, board1);
+        assertNotEquals("some string", board1);
 
-        // toString не пустий і містить "board"
+        // toString is not empty and contains "board"
         String str = board1.toString();
         assertNotNull(str);
         assertTrue(str.contains("board"));
+    }
+
+    @Test
+    void cloneShouldCreateDeepCopy() {
+        SudokuSolver solver = new BacktrackingSudokuSolver();
+        SudokuBoard original = new SudokuBoard(solver);
+        original.solveGame();
+
+        SudokuBoard clone = original.clone();
+
+        // clone is not the same object
+        assertNotSame(original, clone);
+
+        // clone has the same value
+        for (int row = 0; row < 9; row++) {
+            for (int col = 0; col < 9; col++) {
+                assertEquals(original.get(row, col), clone.get(row, col));
+            }
+        }
+
+        // changes in clone don`t impact on original
+        clone.set(0, 0, (original.get(0, 0) % 9) + 1);
+        assertNotEquals(original.get(0, 0), clone.get(0, 0));
     }
 }

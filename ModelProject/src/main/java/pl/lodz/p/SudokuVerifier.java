@@ -16,7 +16,7 @@ public abstract class SudokuVerifier implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    protected final List<SudokuField> fields;
+    protected List<SudokuField> fields;
 
     SudokuVerifier(List<SudokuField> fields) {
         this.fields = fields;

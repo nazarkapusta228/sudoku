@@ -74,8 +74,8 @@ class SudokuVerifierMethodsTest {
         // equals
         assertEquals(verifier1, verifier2);
         assertEquals(verifier1, verifier1);
-        assertNotEquals(verifier1, null);
-        assertNotEquals(verifier1, "string");
+        assertNotEquals(null, verifier1);
+        assertNotEquals("string", verifier1);
 
         // hashCode
         assertEquals(verifier1.hashCode(), verifier2.hashCode());
@@ -90,8 +90,8 @@ class SudokuVerifierMethodsTest {
         assertEquals(row1, row2);
         assertNotEquals(row3, row1);
         assertEquals(row1, row1);
-        assertNotEquals(row1, null);
-        assertNotEquals(row1, "some string");
+        assertNotEquals(null, row1);
+        assertNotEquals("some string", row1);
     }
 
     @Test
@@ -99,8 +99,8 @@ class SudokuVerifierMethodsTest {
         assertEquals(column1, column2);
         assertNotEquals(column3, column1);
         assertEquals(column1, column1);
-        assertNotEquals(column1, null);
-        assertNotEquals(column1, "some string");
+        assertNotEquals(null, column1);
+        assertNotEquals("some string", column1);
     }
 
     @Test
@@ -108,8 +108,8 @@ class SudokuVerifierMethodsTest {
         assertEquals(box1, box2);
         assertNotEquals(box3, box1);
         assertEquals(box1, box1);
-        assertNotEquals(box1, null);
-        assertNotEquals(box1, "some string");
+        assertNotEquals(null, box1);
+        assertNotEquals("some string", box1);
     }
 
     @Test
@@ -117,7 +117,7 @@ class SudokuVerifierMethodsTest {
         assertNotEquals(row1, column1);
         assertNotEquals(row1, box1);
         assertNotEquals(column1, box1);
-        assertNotEquals(row1, new SudokuField());
+        assertNotEquals(new SudokuField(), row1);
     }
 
     @Test
