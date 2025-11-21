@@ -76,7 +76,7 @@ public class FileSudokuBoardDao implements Dao<SudokuBoard> {
                         return fileName.substring(0, fileName.length() - FILE_EXTENSION.length());
                     })
                     .sorted()
-                    .collect(Collectors.toList());
+                    .toList();
         } catch (IOException e) {
             throw new RuntimeException("Error listing SudokuBoard files", e);
         }
