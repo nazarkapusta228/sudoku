@@ -7,20 +7,21 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 
-public class SudokuBoard implements Serializable {
+public class SudokuBoard implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
 
     private final SudokuSolver solver;
 
-    private final List<SudokuField> board;
-    private final List<SudokuColumn> columns;
-    private final List<SudokuRow> rows;
-    private final List<SudokuBox> boxes;
+    private List<SudokuField> board;
+    private List<SudokuColumn> columns;
+    private List<SudokuRow> rows;
+    private List<SudokuBox> boxes;
 
     public SudokuBoard(SudokuSolver solver) {
         this.solver = solver;
@@ -103,6 +104,38 @@ public class SudokuBoard implements Serializable {
         return true;
     }
 
+    @Override
+    public SudokuBoard clone() {
+        try {
+            SudokuBoard cloned = (SudokuBoard) super.clone();
+
+            // Глибоке копіювання полів
+            cloned.board = new ArrayList<>();
+            for (SudokuField field : this.board) {
+                cloned.board.add(field.clone());
+            }
+
+            cloned.rows = new ArrayList<>();
+            for (SudokuRow row : this.rows) {
+                cloned.rows.add(row.clone());
+            }
+
+            cloned.columns = new ArrayList<>();
+            for (SudokuColumn col : this.columns) {
+                cloned.columns.add(col.clone());
+            }
+
+            cloned.boxes = new ArrayList<>();
+            for (SudokuBox box : this.boxes) {
+                cloned.boxes.add(box.clone());
+            }
+
+            return cloned;
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError("Cloning failed", e);
+        }
+    }
+
     private boolean checkBoard() {
         for (int i = 0; i < 9; i++) {
             if (!rows.get(i).verify() || !columns.get(i).verify() || !boxes.get(i).verify()) {
@@ -151,14 +184,14 @@ public class SudokuBoard implements Serializable {
         }
         SudokuBoard other = (SudokuBoard) obj;
         return new EqualsBuilder()
-                .append(board, other.board) // ТІЛЬКИ board - інші поля похідні
+                .append(board, other.board)
                 .isEquals();
     }
 
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(board) // ТІЛЬКИ board - інші поля похідні
+                .append(board)
                 .toHashCode();
     }
 
@@ -166,7 +199,7 @@ public class SudokuBoard implements Serializable {
     public String toString() {
         return new ToStringBuilder(this, ToStringStyle.SHORT_PREFIX_STYLE)
                 .append("board", board)
-                .toString(); // ТІЛЬКИ board для простоти
+                .toString();
     }
 }
 

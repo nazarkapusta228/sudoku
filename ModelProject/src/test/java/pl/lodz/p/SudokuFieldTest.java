@@ -35,8 +35,8 @@ class SudokuFieldTest {
 
         assertEquals(field1, field2);
         assertNotEquals(field1, field3);
-        assertNotEquals(field1, null);
-        assertNotEquals(field1, "string");
+        assertNotEquals(null, field1);
+        assertNotEquals("string", field1);
         assertEquals(field1, field1);
     }
 
@@ -59,5 +59,19 @@ class SudokuFieldTest {
         assertTrue(str.contains("5"));
         assertTrue(str.contains("value"));
         assertTrue(str.contains("SudokuField"));
+    }
+
+    @Test
+    void cloneShouldCreateDeepCopy() {
+        SudokuField original = new SudokuField();
+        original.setFieldValue(7);
+
+        SudokuField clone = original.clone();
+
+        assertEquals(original, clone);
+        assertNotSame(original, clone);
+
+        clone.setFieldValue(9);
+        assertNotEquals(original.getFieldValue(), clone.getFieldValue());
     }
 }

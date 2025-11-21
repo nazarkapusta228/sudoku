@@ -8,17 +8,20 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import java.io.Serial;
 import java.io.Serializable;
 
-public class SudokuField implements Serializable {
+public class SudokuField implements Serializable, Cloneable, Comparable<SudokuField> {
     @Serial
     private static final long serialVersionUID = 1L;
 
     private int value;
 
+    public SudokuField() {
+        this.value = 0;
+    }
+
     public int getFieldValue() {
         return value;
     }
 
-    //sprawdzac w testach
     public void setFieldValue(int value) {
         if (value < 0 || value > 9) {
             throw new IllegalArgumentException("Value must be between 0 and 9.");
@@ -26,8 +29,18 @@ public class SudokuField implements Serializable {
         this.value = value;
     }
 
-    public SudokuField() {
-        this.value = 0;
+    @Override
+    public SudokuField clone() {
+        try {
+            return (SudokuField) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException("Clone not supported", e);
+        }
+    }
+
+    @Override
+    public int compareTo(SudokuField other) {
+        return Integer.compare(this.value, other.value);
     }
 
     @Override

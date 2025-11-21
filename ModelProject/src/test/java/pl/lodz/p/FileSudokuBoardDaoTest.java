@@ -29,12 +29,15 @@ class FileSudokuBoardDaoTest {
         Path fileAsDirectory = tempDir.resolve("file_as_dir");
         Files.createFile(fileAsDirectory); // Create a file instead of directory
 
-        RuntimeException exception = assertThrows(RuntimeException.class,
-                () -> new FileSudokuBoardDao(fileAsDirectory.toString()));
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            try (FileSudokuBoardDao dao = new FileSudokuBoardDao(fileAsDirectory.toString())) {
+
+            }
+        });
 
         assertTrue(exception.getMessage().contains("Cannot create directory"));
         assertNotNull(exception.getCause());
-        assertTrue(exception.getCause() instanceof IOException);
+        assertInstanceOf(IOException.class, exception.getCause());
     }
 
     @Test
@@ -51,7 +54,7 @@ class FileSudokuBoardDaoTest {
 
             assertTrue(exception.getMessage().contains("Error writing SudokuBoard to file"));
             assertNotNull(exception.getCause());
-            assertTrue(exception.getCause() instanceof IOException);
+            assertInstanceOf(IOException.class, exception.getCause());
         }
     }
 
@@ -242,6 +245,6 @@ class FileSudokuBoardDaoTest {
 
         RuntimeException ex = assertThrows(RuntimeException.class, daoMock::names);
         assertTrue(ex.getMessage().contains("Error listing SudokuBoard files"));
-        assertTrue(ex.getCause() instanceof IOException);
+        assertInstanceOf(IOException.class, ex.getCause());
     }
 }
