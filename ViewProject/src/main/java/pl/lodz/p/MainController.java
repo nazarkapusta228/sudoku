@@ -4,7 +4,10 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -43,7 +46,7 @@ public class MainController {
     }
 
     private void showGameBoard(SudokuBoard board) {
-        Stage stage = (Stage) difficultyComboBox.getScene().getWindow();
+        final Stage stage = (Stage) difficultyComboBox.getScene().getWindow();
 
         // Створюємо сітку для Sudoku
         GridPane grid = new GridPane();
@@ -70,26 +73,28 @@ public class MainController {
                 if (value != 0) {
                     cell.setText(String.valueOf(value));
                     cell.setEditable(false);
-                    cell.setStyle(cell.getStyle() + " -fx-font-weight: bold; -fx-background-color: #f0f0f0;");
+                    cell.setStyle(cell.getStyle() + " -fx-font-weight: bold; "
+                            + "-fx-background-color: #f0f0f0;");
                 } else {
                     cell.setText("");
                     cell.setEditable(true);
                 }
 
                 // Валідація вводу
-                final int r = row, c = col;
+                final int finalRow = row;
+                final int finalCol = col;
                 cell.textProperty().addListener((obs, oldVal, newVal) -> {
                     if (!newVal.matches("[1-9]?")) {
                         cell.setText(oldVal);
                     } else if (!newVal.isEmpty()) {
                         try {
                             int num = Integer.parseInt(newVal);
-                            board.set(r, c, num);
+                            board.set(finalRow, finalCol, num);
                         } catch (NumberFormatException e) {
                             cell.setText("");
                         }
                     } else {
-                        board.set(r, c, 0);
+                        board.set(finalRow, finalCol, 0);
                     }
                 });
 
