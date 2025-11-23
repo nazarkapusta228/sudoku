@@ -38,7 +38,14 @@
       </license>
   </licenses>
 
-  <properties>
+  <distributionManagement>
+      <site>
+          <id>local-site</id>
+          <url>file://${project.basedir}/target/staging</url>
+      </site>
+  </distributionManagement>
+
+    <properties>
         <java.version>19</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jacoco.version>0.8.13</jacoco.version>
