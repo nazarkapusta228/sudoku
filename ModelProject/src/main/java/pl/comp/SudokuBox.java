@@ -53,4 +53,8 @@ public class SudokuBox extends SudokuVerifier implements Serializable, Cloneable
                 .toHashCode();
     }
 
+    public List<SudokuField> getFields() {
+        return fields;
+    }
+
 }

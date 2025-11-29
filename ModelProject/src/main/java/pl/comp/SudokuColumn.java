@@ -53,4 +53,8 @@ public class SudokuColumn extends SudokuVerifier implements Serializable, Clonea
                 .toHashCode();
     }
 
+    public List<SudokuField> getFields() {
+        return fields;
+    }
+
 }
