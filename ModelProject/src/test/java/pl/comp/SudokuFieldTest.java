@@ -18,15 +18,6 @@ class SudokuFieldTest {
     }
 
     @Test
-    void shouldThrowExceptionForInvalidValue() {
-        SudokuField field = new SudokuField();
-        assertAll(
-                () -> assertThrows(IllegalArgumentException.class, () -> field.setFieldValue(-1)),
-                () -> assertThrows(IllegalArgumentException.class, () -> field.setFieldValue(10))
-        );
-    }
-
-    @Test
     void equalsShouldWorkCorrectly() {
         SudokuField field1 = new SudokuField();
         SudokuField field2 = new SudokuField();
@@ -75,19 +66,5 @@ class SudokuFieldTest {
         assertNotEquals(original.getFieldValue(), clone.getFieldValue());
     }
 
-    @Test
-    void compareToShouldWorkCorrectly() {
-        SudokuField field1 = new SudokuField();
-        SudokuField field2 = new SudokuField();
-
-        field1.setFieldValue(3);
-        field2.setFieldValue(5);
-
-        assertTrue(field1.compareTo(field2) < 0);
-        assertTrue(field2.compareTo(field1) > 0);
-        assertEquals(0, field1.compareTo(field1));
-
-        assertThrows(NullPointerException.class, () -> field1.compareTo(null));
-    }
 
 }

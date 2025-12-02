@@ -1,5 +1,6 @@
 package pl.comp;
 
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -10,35 +11,115 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
-import javafx.util.converter.IntegerStringConverter;
 
 import java.io.File;
-import java.util.function.UnaryOperator;
+import java.util.Locale;
 
 public class MainController {
 
     @FXML
     private ComboBox<DifficultyLevel> difficultyComboBox;
 
+    @FXML
+    private ComboBox<String> languageComboBox;
+
+    @FXML
+    private Label titleLabel;
+
+    @FXML
+    private Label difficultyLabel;
+
+    @FXML
+    private Button startButton;
+
+    @FXML
+    private Button exitButton;
+
+    @FXML
+    private Button showAuthors;
+
+    @FXML
+    private Label authorsLabel;
+
+    private Stage stage;
     private final FileSudokuBoardDao fileDao = new FileSudokuBoardDao("sudoku_boards");
 
     @FXML
     protected void initialize() {
-        difficultyComboBox.getItems().addAll(DifficultyLevel.values());
+        // ComboBox для мов
+        languageComboBox.setItems(FXCollections.observableArrayList("English", "Polski"));
+        languageComboBox.setValue("English"); // дефолтна мова
+        LocaleManager.setLocale(Locale.ENGLISH); // встановлюємо дефолтну мову
+
+        languageComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
+            if ("English".equals(newVal)) {
+                LocaleManager.setLocale(Locale.ENGLISH);
+            } else {
+                LocaleManager.setLocale(new Locale("pl"));
+            }
+            updateTexts();
+        });
+
+        // ComboBox для складності
+        difficultyComboBox.setItems(FXCollections.observableArrayList(DifficultyLevel.values()));
         difficultyComboBox.setValue(DifficultyLevel.EASY);
+
+        difficultyComboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(DifficultyLevel object) {
+                if (object == null) {
+                    return "";
+                }
+                return switch (object) {
+                    case EASY -> LocaleManager.getMessage("difficulty.easy");
+                    case MEDIUM -> LocaleManager.getMessage("difficulty.medium");
+                    case HARD -> LocaleManager.getMessage("difficulty.hard");
+                };
+            }
+
+            @Override
+            public DifficultyLevel fromString(String string) {
+                return null;
+            }
+        });
+
+        updateTexts(); // початкове оновлення UI
+    }
+
+    public void setStage(Stage stage) {
+        this.stage = stage;
+        updateTexts();
+    }
+
+    public void updateTexts() {
+        titleLabel.setText(LocaleManager.getMessage("main.title"));
+        difficultyLabel.setText(LocaleManager.getMessage("main.chooseDifficulty"));
+        startButton.setText(LocaleManager.getMessage("main.start"));
+        exitButton.setText(LocaleManager.getMessage("main.exit"));
+        showAuthors.setText(LocaleManager.getMessage("main.authors"));
+
+        DifficultyLevel selected = difficultyComboBox.getValue();
+        difficultyComboBox.setItems(FXCollections.observableArrayList(DifficultyLevel.values()));
+        difficultyComboBox.setValue(selected);
+
+        if (stage != null) {
+            stage.setTitle(LocaleManager.getMessage("main.title"));
+        }
     }
 
     @FXML
     protected void startGame() {
-        Stage stage = (Stage) difficultyComboBox.getScene().getWindow();
         DifficultyLevel difficulty = difficultyComboBox.getValue();
-        if (difficulty == null) difficulty = DifficultyLevel.EASY;
+        if (difficulty == null) {
+            difficulty = DifficultyLevel.EASY;
+        }
 
         SudokuSolver solver = new BacktrackingSudokuSolver();
         SudokuBoard board = new SudokuBoard(solver);
         board.solveGame();
         difficulty.removeFields(board);
 
+        Stage stage = (Stage) difficultyComboBox.getScene().getWindow();
         showGameBoard(board, stage);
     }
 
@@ -57,166 +138,113 @@ public class MainController {
                 TextField cell = new TextField();
                 cell.setPrefSize(35, 35);
                 cell.setAlignment(Pos.CENTER);
+                cell.setStyle(((row / 3 + col / 3) % 2 == 0 ? "-fx-background-color: #f0f0f0;" :
+                        "-fx-background-color: white;")
+                        + "-fx-border-color: black;"
+                        + "-fx-border-width: " + ((row % 3 == 0) ? "1.5" : "0.5") + " "
+                        + ((col == 8) ? "1.5" : "0.5") + " "
+                        + ((row == 8) ? "1.5" : "0.5") + " "
+                        + ((col % 3 == 0) ? "1.5" : "0.5") + ";");
 
                 SudokuField field = board.getRow(row).getFields().get(col);
-                SudokuFieldBindingAdapter.bind(cell, field);
 
                 if (field.getFieldValue() != 0) {
                     cell.setText(String.valueOf(field.getFieldValue()));
                     cell.setEditable(false);
                     fixed[row][col] = true;
-                    cell.setStyle(baseCellStyle(row, col) + " -fx-background-color: #ffffff;");
-                } else {
-                    UnaryOperator<TextFormatter.Change> filter = change -> {
-                        String newText = change.getControlNewText();
-                        if (newText.isEmpty() || newText.matches("[1-9]")) return change;
-                        return null;
-                    };
-                    StringConverter<Integer> converter = new IntegerStringConverter();
-                    cell.setTextFormatter(new TextFormatter<>(converter, null, filter));
-                    cell.setStyle(baseCellStyle(row, col) + " -fx-background-color: #ffffff;");
                 }
 
-                final int r = row;
-                final int c = col;
-
-                cell.textProperty().addListener((obs, oldVal, newVal) -> {
-                    int val = 0;
-                    if (!newVal.isEmpty()) val = Integer.parseInt(newVal);
-                    board.set(r, c, val);
-                    validateBoard(board, cells, fixed);
-                });
-
+                SudokuFieldBindingAdapter.bind(cell, field, board, row, col);
                 cells[row][col] = cell;
                 grid.add(cell, col, row);
             }
         }
 
-        Button clearButton = new Button("Clear Board");
+        Button clearButton = new Button(LocaleManager.getMessage("game.clear"));
         clearButton.setOnAction(e -> {
             for (int r = 0; r < 9; r++) {
                 for (int c = 0; c < 9; c++) {
                     if (!fixed[r][c]) {
                         cells[r][c].setText("");
-                        board.set(r, c, 0);
-                        cells[r][c].setStyle(baseCellStyle(r, c) + " -fx-background-color: #ffffff;");
+                        String style = ((r / 3 + c / 3) % 2 == 0 ? "-fx-background-color: #f0f0f0;" : ""
+                                + "-fx-background-color: white;")
+                                + "-fx-border-color: black;"
+                                + "-fx-border-width: " + ((r % 3 == 0) ? "1.5" : "0.5") + " "
+                                + ((c == 8) ? "1.5" : "0.5") + " "
+                                + ((r == 8) ? "1.5" : "0.5") + " "
+                                + ((c % 3 == 0) ? "1.5" : "0.5") + ";";
+                        cells[r][c].setStyle(style);
                     }
                 }
             }
-            validateBoard(board, cells, fixed);
         });
 
-        Button backButton = new Button("Back to the menu");
-        backButton.setOnAction(e -> showMainMenu(stage));
-
-        Button saveButton = new Button("Save Board");
+        Button saveButton = new Button(LocaleManager.getMessage("game.save"));
         saveButton.setOnAction(e -> saveBoard(stage, board));
 
-        Button loadButton = new Button("Load Board");
+        Button loadButton = new Button(LocaleManager.getMessage("game.load"));
         loadButton.setOnAction(e -> loadBoard(stage));
+
+        Button backButton = new Button(LocaleManager.getMessage("game.back"));
+        backButton.setOnAction(e -> showMainMenu(stage));
 
         VBox layout = new VBox(10, grid, clearButton, saveButton, loadButton, backButton);
         layout.setPadding(new Insets(10));
         layout.setAlignment(Pos.CENTER);
 
-        stage.setScene(new Scene(layout, 400, 550));
-        stage.setTitle("Sudoku - Game");
-
-        validateBoard(board, cells, fixed);
-    }
-
-    private void validateBoard(SudokuBoard board, TextField[][] cells, boolean[][] fixed) {
-        boolean complete = true;
-
-        for (int r = 0; r < 9; r++) {
-            for (int c = 0; c < 9; c++) {
-                String style = baseCellStyle(r, c);
-
-                if (fixed[r][c]) {
-                    cells[r][c].setStyle(style + " -fx-background-color: #ffffff;");
-                    continue;
-                }
-
-                int val = board.get(r, c);
-                if (val == 0) {
-                    cells[r][c].setStyle(style + " -fx-background-color: #ffffff;");
-                    complete = false;
-                } else {
-                    boolean valid = isCellValid(board, r, c, val);
-                    cells[r][c].setStyle(style + (valid ? " -fx-background-color: #ccffcc;" : " -fx-background-color: #ffcccc;"));
-                }
-            }
-        }
-
-        if (complete) {
-            Alert alert;
-            if (board.isBoardValid()) {
-                alert = new Alert(Alert.AlertType.INFORMATION, "Congratulations! You solved the Sudoku correctly!");
-            } else {
-                alert = new Alert(Alert.AlertType.WARNING, "Board is full but contains errors.");
-            }
-            alert.show();
-        }
-    }
-
-    private boolean isCellValid(SudokuBoard board, int r, int c, int val) {
-        for (int i = 0; i < 9; i++) {
-            if (i != c && board.get(r, i) == val) return false;
-            if (i != r && board.get(i, c) == val) return false;
-        }
-        int startRow = (r / 3) * 3;
-        int startCol = (c / 3) * 3;
-        for (int i = startRow; i < startRow + 3; i++) {
-            for (int j = startCol; j < startCol + 3; j++) {
-                if ((i != r || j != c) && board.get(i, j) == val) return false;
-            }
-        }
-        return true;
-    }
-
-    private String baseCellStyle(int row, int col) {
-        return "-fx-border-color: #000000; -fx-border-width: "
-                + (row % 3 == 0 ? "2" : "1") + "px "
-                + (col % 3 == 2 ? "2" : "1") + "px "
-                + (row % 3 == 2 ? "2" : "1") + "px "
-                + (col % 3 == 0 ? "2" : "1") + "px;";
+        stage.setScene(new Scene(layout, 350, 550));
+        stage.setTitle(LocaleManager.getMessage("game.title"));
     }
 
     private void saveBoard(Stage stage, SudokuBoard board) {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Save Sudoku Board");
+        fileChooser.setTitle(LocaleManager.getMessage("game.save"));
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Sudoku files", "*.sudoku"));
+
+        File initialDir = new File(fileDao.getDirectoryPath());
+        if (initialDir.exists()) {
+            fileChooser.setInitialDirectory(initialDir);
+        }
+
         File file = fileChooser.showSaveDialog(stage);
         if (file != null) {
             try {
                 fileDao.write(file.getAbsolutePath(), board);
             } catch (Exception ex) {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Failed to save board: " + ex.getMessage());
-                alert.show();
+                new Alert(Alert.AlertType.ERROR, "Failed to save board: " + ex.getMessage()).show();
             }
         }
     }
 
     private void loadBoard(Stage stage) {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Load Sudoku Board");
+        fileChooser.setTitle(LocaleManager.getMessage("game.load"));
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Sudoku files", "*.sudoku"));
+
+        File initialDir = new File(fileDao.getDirectoryPath());
+        if (initialDir.exists()) {
+            fileChooser.setInitialDirectory(initialDir);
+        }
+
         File file = fileChooser.showOpenDialog(stage);
         if (file != null) {
             try {
                 SudokuBoard board = fileDao.read(file.getAbsolutePath());
                 showGameBoard(board, stage);
             } catch (Exception ex) {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Failed to load board: " + ex.getMessage());
-                alert.show();
+                new Alert(Alert.AlertType.ERROR, "Failed to load board: " + ex.getMessage()).show();
             }
         }
     }
 
+    @FXML
+    private void showAuthors() {
+        authorsLabel.setText(LocaleManager.getAuthors());
+    }
+
     private void showMainMenu(Stage stage) {
-        Scene scene = difficultyComboBox.getScene();
-        stage.setScene(scene);
-        stage.setTitle("Sudoku - Main menu");
+        stage.setScene(difficultyComboBox.getScene());
+        stage.setTitle(LocaleManager.getMessage("main.title"));
     }
 
     @FXML

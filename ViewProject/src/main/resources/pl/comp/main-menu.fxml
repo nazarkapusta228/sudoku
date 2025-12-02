@@ -12,14 +12,21 @@
         <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
     </padding>
     <children>
-        <Label text="Sudoku Game">
+
+        <Label fx:id="titleLabel" text="%main.title">
             <font>
                 <Font name="System Bold" size="20.0" />
             </font>
         </Label>
-        <Label text="Choose your difficulty:" />
+
+        <ComboBox fx:id="languageComboBox" prefWidth="150" />
+
+        <Label fx:id="difficultyLabel" text="%main.chooseDifficulty" />
         <ComboBox fx:id="difficultyComboBox" />
-        <Button mnemonicParsing="false" onAction="#startGame" text="Start the game" />
-        <Button mnemonicParsing="false" onAction="#exitGame" text="Exit the game" />
+
+        <Button fx:id="startButton" mnemonicParsing="false" onAction="#startGame" text="%main.start" />
+        <Button fx:id="exitButton" mnemonicParsing="false" onAction="#exitGame" text="%main.exit" />
+        <Button fx:id="showAuthors" text="Show Authors" onAction="#showAuthors"/>
+        <Label fx:id="authorsLabel" text="" />
     </children>
 </VBox>

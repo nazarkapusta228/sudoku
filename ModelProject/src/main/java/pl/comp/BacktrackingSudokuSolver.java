@@ -1,5 +1,10 @@
 package pl.comp;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.comp.exceptions.SudokuBoardException;
+import pl.comp.exceptions.SudokuSolverException;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -7,24 +12,36 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-
-
-/**
- * A Sudoku solver implementation using the classic backtracking algorithm.
- * The algorithm tries to fill the Sudoku board recursively, testing all
- * possible numbers (1–9) in a randomized order for each empty cell until
- * the whole board is valid and completely filled.
- */
 public class BacktrackingSudokuSolver implements SudokuSolver, Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @Override
-    public void solve(SudokuBoard board) {
-        fill(board, 0);
+    private static final Logger logger = LoggerFactory.getLogger(BacktrackingSudokuSolver.class);
+
+    public BacktrackingSudokuSolver() {
+
     }
 
-    private boolean fill(SudokuBoard board, int index) {
+    @Override
+    public void solve(SudokuBoard board) throws SudokuSolverException {
+        try {
+            if (!fill(board, 0)) {
+                String msg = LocaleManager.getMessage("error.solver.noSolution");
+                logger.warn(msg);
+                throw new SudokuSolverException("error.solver.noSolution");
+            }
+        } catch (SudokuBoardException e) {
+            String msg = LocaleManager.getMessage("error.board.invalid");
+            logger.error(msg, e);
+            throw new SudokuSolverException("error.board.invalid", e);
+        } catch (Exception e) {
+            String msg = LocaleManager.getMessage("error.solver.failure");
+            logger.error(msg, e);
+            throw new SudokuSolverException("error.solver.failure", e);
+        }
+    }
+
+    private boolean fill(SudokuBoard board, int index) throws SudokuBoardException {
         if (index == 81) {
             return true;
         }
@@ -36,16 +53,22 @@ public class BacktrackingSudokuSolver implements SudokuSolver, Serializable {
         Collections.shuffle(numbers);
 
         for (int num : numbers) {
-            if (board.isValid(row, col, num)) {
-                board.set(row, col, num);
-                if (fill(board, index + 1)) {
-                    return true;
+            try {
+                if (board.isValid(row, col, num)) {
+                    board.set(row, col, num);
+                    if (fill(board, index + 1)) {
+                        return true;
+                    }
+                    board.set(row, col, 0);
                 }
-                board.set(row, col, 0);
+            } catch (Exception e) {
+                String msg = LocaleManager.getMessage("error.board.invalid")
+                        + " (" + row + "," + col + " -> " + num + ")";
+                logger.error(msg, e);
+                throw new SudokuBoardException("error.board.invalid", e);
             }
         }
 
         return false;
     }
-
 }

@@ -2,6 +2,9 @@ package pl.comp;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.comp.exceptions.SudokuBoardException;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -11,6 +14,8 @@ import java.util.List;
 public class SudokuBox extends SudokuVerifier implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
+
+    private static final Logger logger = LoggerFactory.getLogger(SudokuBox.class);
 
     public SudokuBox(List<SudokuField> fields) {
         super(fields);
@@ -28,7 +33,8 @@ public class SudokuBox extends SudokuVerifier implements Serializable, Cloneable
             cloned.fields = clonedFields; // fields from SudokuVerifier
             return cloned;
         } catch (CloneNotSupportedException e) {
-            throw new RuntimeException("Clone not supported", e);
+            logger.error("Clone not supported for SudokuBox", e);
+            throw new SudokuBoardException(LocaleManager.getMessage("board.cloneError"), e);
         }
     }
 
@@ -56,5 +62,4 @@ public class SudokuBox extends SudokuVerifier implements Serializable, Cloneable
     public List<SudokuField> getFields() {
         return fields;
     }
-
 }

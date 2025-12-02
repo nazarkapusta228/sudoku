@@ -1,5 +1,9 @@
 package pl.comp;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.comp.exceptions.SudokuDaoException;
+
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,13 +14,15 @@ public class FileSudokuBoardDao implements Dao<SudokuBoard> {
     private final Path directoryPath;
     private static final String FILE_EXTENSION = ".sudoku";
     private boolean closed = false;
+    private final Logger logger = LoggerFactory.getLogger(FileSudokuBoardDao.class);
 
     public FileSudokuBoardDao(String directoryPath) {
         this.directoryPath = Paths.get(directoryPath);
         try {
             Files.createDirectories(this.directoryPath);
         } catch (IOException e) {
-            throw new RuntimeException("Cannot create directory: " + directoryPath, e);
+            logger.error("Cannot create directory: {}", directoryPath, e);
+            throw new SudokuDaoException("error.dao.write", e);
         }
     }
 
@@ -24,20 +30,23 @@ public class FileSudokuBoardDao implements Dao<SudokuBoard> {
     public SudokuBoard read(String fileName) {
         checkNotClosed();
         if (fileName == null || fileName.trim().isEmpty()) {
-            throw new IllegalArgumentException("File name cannot be null or empty");
+            throw new SudokuDaoException("error.dao.read");
         }
 
         String fileWithExtension = fileName.endsWith(FILE_EXTENSION) ? fileName : fileName + FILE_EXTENSION;
         Path filePath = directoryPath.resolve(fileWithExtension);
 
         if (!Files.exists(filePath)) {
-            throw new RuntimeException("File does not exist: " + filePath);
+            logger.error("File does not exist: {}", filePath);
+            throw new SudokuDaoException("error.dao.read");
         }
 
         try (ObjectInputStream ois = new ObjectInputStream(Files.newInputStream(filePath))) {
             return (SudokuBoard) ois.readObject();
         } catch (IOException | ClassNotFoundException e) {
-            throw new RuntimeException("Error reading SudokuBoard from file: " + fileName, e);
+            String msg = LocaleManager.getErrorMessage("error.dao.read");
+            logger.error(msg + " {}", fileName, e);
+            throw new SudokuDaoException("error.dao.read", e);
         }
     }
 
@@ -45,21 +54,22 @@ public class FileSudokuBoardDao implements Dao<SudokuBoard> {
     public void write(String fileName, SudokuBoard board) {
         checkNotClosed();
         if (fileName == null || fileName.trim().isEmpty()) {
-            throw new IllegalArgumentException("File name cannot be null or empty");
+            throw new SudokuDaoException("error.dao.write");
         }
         if (board == null) {
-            throw new IllegalArgumentException("SudokuBoard cannot be null");
+            throw new SudokuDaoException("error.dao.write");
         }
 
         String baseName = fileName.replace(FILE_EXTENSION, "");
         String fileWithExtension = baseName + FILE_EXTENSION;
         Path filePath = directoryPath.resolve(fileWithExtension);
 
-        // Resources are automatically closed with try-with-resources
         try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(filePath))) {
             oos.writeObject(board);
         } catch (IOException e) {
-            throw new RuntimeException("Error writing SudokuBoard to file: " + fileName, e);
+            String msg = LocaleManager.getErrorMessage("error.dao.write");
+            logger.error(msg + " {}", fileName, e);
+            throw new SudokuDaoException("error.dao.write", e);
         }
     }
 
@@ -77,7 +87,9 @@ public class FileSudokuBoardDao implements Dao<SudokuBoard> {
                     .sorted()
                     .toList();
         } catch (IOException e) {
-            throw new RuntimeException("Error listing SudokuBoard files", e);
+            String msg = LocaleManager.getErrorMessage("error.dao.read");
+            logger.error(msg, e);
+            throw new SudokuDaoException("error.dao.read", e);
         }
     }
 
@@ -88,7 +100,7 @@ public class FileSudokuBoardDao implements Dao<SudokuBoard> {
 
     private void checkNotClosed() {
         if (closed) {
-            throw new IllegalStateException("FileSudokuBoardDao is closed and cannot be used");
+            throw new SudokuDaoException("error.dao.write");
         }
     }
 

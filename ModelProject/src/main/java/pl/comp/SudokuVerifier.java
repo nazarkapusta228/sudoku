@@ -1,37 +1,37 @@
 package pl.comp;
 
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
+import org.apache.commons.lang3.builder.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.comp.exceptions.SudokuException;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-
-
 public abstract class SudokuVerifier implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
     protected List<SudokuField> fields;
+    private static final Logger logger = LoggerFactory.getLogger(SudokuVerifier.class);
 
     SudokuVerifier(List<SudokuField> fields) {
+        if (fields == null) {
+            logger.error("Attempted to create SudokuVerifier with null fields");
+            throw new SudokuException(LocaleManager.getMessage("verifier.nullFields"));
+        }
         this.fields = fields;
     }
 
     public boolean verify() {
         List<Integer> numbers = new ArrayList<>();
-
         for (SudokuField field : fields) {
             int value = field.getFieldValue();
-
             if (numbers.contains(value)) {
                 return false;
             }
-
             numbers.add(value);
         }
         return true;
