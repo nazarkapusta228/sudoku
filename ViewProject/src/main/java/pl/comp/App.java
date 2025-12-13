@@ -7,29 +7,19 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-
-        Locale locale = new Locale("en");
-        ResourceBundle bundle = ResourceBundle.getBundle("i18n.messages", locale);
-
+        LocaleManager.setLocale(Locale.ENGLISH);
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/pl/comp/main-menu.fxml"));
-        loader.setResources(bundle);
+        loader.setResources(LocaleManager.getBundle());
+
         Parent root = loader.load();
 
-        MainController controller = loader.getController();
-
-        controller.setStage(primaryStage);
-
-        Scene scene = new Scene(root, 300, 350);
-        primaryStage.setScene(scene);
-
-        controller.updateTexts();
-
+        primaryStage.setTitle("Sudoku - Menu");
+        primaryStage.setScene(new Scene(root, 300, 350));
         primaryStage.show();
     }
 

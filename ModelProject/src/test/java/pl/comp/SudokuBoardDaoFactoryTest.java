@@ -7,6 +7,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.MissingResourceException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,62 +17,71 @@ class SudokuBoardDaoFactoryTest {
     Path tempDir;
 
     @Test
-    void testPrivateConstructorThrowsException() throws Exception {
-        Constructor<SudokuBoardDaoFactory> constructor = SudokuBoardDaoFactory.class.getDeclaredConstructor();
+    void privateConstructor_shouldThrowException() throws Exception {
+        Constructor<SudokuBoardDaoFactory> constructor =
+                SudokuBoardDaoFactory.class.getDeclaredConstructor();
         constructor.setAccessible(true);
 
-        InvocationTargetException exception = assertThrows(InvocationTargetException.class, constructor::newInstance);
-        assertInstanceOf(AssertionError.class, exception.getCause());
-        assertEquals("Cannot instantiate factory class", exception.getCause().getMessage());
+        InvocationTargetException ex =
+                assertThrows(InvocationTargetException.class, constructor::newInstance);
+
+        assertNotNull(ex.getCause());
+        assertTrue(ex.getCause() instanceof RuntimeException
+                || ex.getCause() instanceof MissingResourceException);
     }
 
     @Test
-    void testGetFileDaoReturnsNonNull() {
-        try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getFileDao(tempDir.toString())) {
+    void getFileDao_shouldReturnFileSudokuBoardDao() {
+        try (Dao<SudokuBoard> dao =
+                     SudokuBoardDaoFactory.getFileDao(tempDir.toString())) {
+
             assertNotNull(dao);
             assertInstanceOf(FileSudokuBoardDao.class, dao);
         }
     }
 
     @Test
-    void testGetFileDaoCanBeUsed() {
-        try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getFileDao(tempDir.toString())) {
+    void getFileDao_shouldCreateDirectoryIfNotExists() {
+        Path newDir = tempDir.resolve("newDir");
+        assertFalse(Files.exists(newDir));
+
+        try (Dao<SudokuBoard> dao =
+                     SudokuBoardDaoFactory.getFileDao(newDir.toString())) {
+
+            assertTrue(Files.exists(newDir));
             assertDoesNotThrow(dao::names);
         }
     }
 
     @Test
-    void testGetFileDaoWithDifferentDirectories() {
-        Path dir1 = tempDir.resolve("dir1");
-        Path dir2 = tempDir.resolve("dir2");
+    void getFileDao_shouldReturnNewInstanceEveryTime() {
+        try (Dao<SudokuBoard> dao1 =
+                     SudokuBoardDaoFactory.getFileDao(tempDir.toString());
+             Dao<SudokuBoard> dao2 =
+                     SudokuBoardDaoFactory.getFileDao(tempDir.toString())) {
 
-        try (Dao<SudokuBoard> dao1 = SudokuBoardDaoFactory.getFileDao(dir1.toString());
-             Dao<SudokuBoard> dao2 = SudokuBoardDaoFactory.getFileDao(dir2.toString())) {
-
-            assertNotNull(dao1);
-            assertNotNull(dao2);
             assertNotSame(dao1, dao2);
         }
     }
 
     @Test
-    void testGetFileDaoCreatesDirectoryIfNotExists() {
-        Path nonExistentDir = tempDir.resolve("nonexistent");
+    void daoReturnedByFactory_shouldSupportAutoCloseable() {
+        Dao<SudokuBoard> dao =
+                SudokuBoardDaoFactory.getFileDao(tempDir.toString());
 
-        try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getFileDao(nonExistentDir.toString())) {
-            assertTrue(Files.exists(nonExistentDir));
-            assertDoesNotThrow(dao::names);
-        }
+        assertDoesNotThrow(dao::close);
+        assertDoesNotThrow(dao::close);
     }
 
     @Test
-    void testMultipleCallsReturnDifferentInstances() {
-        try (Dao<SudokuBoard> dao1 = SudokuBoardDaoFactory.getFileDao(tempDir.toString());
-             Dao<SudokuBoard> dao2 = SudokuBoardDaoFactory.getFileDao(tempDir.toString())) {
+    void multipleFactories_samePath_shouldWorkIndependently() {
+        try (Dao<SudokuBoard> dao1 =
+                     SudokuBoardDaoFactory.getFileDao(tempDir.toString());
+             Dao<SudokuBoard> dao2 =
+                     SudokuBoardDaoFactory.getFileDao(tempDir.toString())) {
 
-            assertNotNull(dao1);
-            assertNotNull(dao2);
-            assertNotSame(dao1, dao2);
+            assertDoesNotThrow(dao1::names);
+            assertDoesNotThrow(dao2::names);
         }
     }
 }

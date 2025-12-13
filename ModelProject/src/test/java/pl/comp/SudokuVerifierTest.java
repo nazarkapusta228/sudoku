@@ -2,7 +2,9 @@ package pl.comp;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import pl.comp.exceptions.ValidationException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -186,4 +188,21 @@ class SudokuVerifierMethodsTest {
         assertFalse(box1.verify());
         assertFalse(box3.verify());
     }
+
+    @Test
+    void constructor_shouldThrowValidationException_forNullList() {
+        assertThrows(
+                ValidationException.class,
+                () -> new SudokuVerifierConcrete(null)
+        );
+    }
+
+    @Test
+    void constructor_shouldThrowValidationException_forListContainingNullElement() {
+        List<SudokuField> fieldsWithNull = new ArrayList<>();
+        fieldsWithNull.add(null);
+
+        assertThrows(ValidationException.class, () -> new SudokuVerifierConcrete(fieldsWithNull));
+    }
+
 }

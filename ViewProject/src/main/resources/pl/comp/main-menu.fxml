@@ -26,6 +26,7 @@
 
         <Button fx:id="startButton" mnemonicParsing="false" onAction="#startGame" text="%main.start" />
         <Button fx:id="exitButton" mnemonicParsing="false" onAction="#exitGame" text="%main.exit" />
+
         <Button fx:id="showAuthors" text="Show Authors" onAction="#showAuthors"/>
         <Label fx:id="authorsLabel" text="" />
     </children>

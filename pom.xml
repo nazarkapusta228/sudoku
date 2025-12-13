@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-  <groupId>pl.comp</groupId>
-  <artifactId>SudokuGameProject</artifactId>
-  <version>2.0-SNAPSHOT</version>
-  <packaging>pom</packaging>
+    <groupId>pl.comp</groupId>
+    <artifactId>SudokuGameProject</artifactId>
+    <version>2.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
 
-  <description>Projekt grupy laboratoryjnej mkw_sr_0830</description>
+    <description>Projekt grupy laboratoryjnej mkw_sr_0830</description>
 
-  <developers>
-      <developer>
-          <id>258522</id>
-          <name>Nazar Kapustynskyi</name>
-          <email>258522@edu.p.lodz.pl</email>
-      </developer>
+    <developers>
+        <developer>
+            <id>258522</id>
+            <name>Nazar Kapustynskyi</name>
+            <email>258522@edu.p.lodz.pl</email>
+        </developer>
 
-      <developer>
-          <id>258528</id>
-          <name>Maksym Lotitskyi</name>
-          <email>258528@edu.p.lodz.pl</email>
-      </developer>
-  </developers>
+        <developer>
+            <id>258528</id>
+            <name>Maksym Lotitskyi</name>
+            <email>258528@edu.p.lodz.pl</email>
+        </developer>
+    </developers>
 
-  <modules>
-      <module>ModelProject</module>
-      <module>ViewProject</module>
-  </modules>
+    <modules>
+        <module>ModelProject</module>
+        <module>ViewProject</module>
+    </modules>
 
-  <licenses>
-      <license>
-          <name>MIT License</name>
-          <url>${project.url}/LICENSE.txt</url>
-          <distribution>repo</distribution>
-      </license>
-  </licenses>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>${project.url}/LICENSE.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
 
-  <distributionManagement>
-      <site>
-          <id>local-site</id>
-          <url>file://${project.basedir}/target/staging</url>
-      </site>
-  </distributionManagement>
+    <distributionManagement>
+        <site>
+            <id>local-site</id>
+            <url>file://${project.basedir}/target/staging</url>
+        </site>
+    </distributionManagement>
 
     <properties>
         <java.version>19</java.version>
@@ -53,7 +53,7 @@
         <checkstyle.version>11.1.0</checkstyle.version>
     </properties>
 
-  <dependencies>
+    <dependencies>
         <!-- JUnit 5 для тестів -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -89,14 +89,14 @@
             <version>25.0.1</version>
         </dependency>
 
-      <dependency>
-          <groupId>org.openjfx</groupId>
-          <artifactId>javafx-swing</artifactId>
-          <version>21</version>
-      </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+            <version>21</version>
+        </dependency>
     </dependencies>
 
-  <build>
+    <build>
         <plugins>
             <!-- Compiler -->
             <plugin>
@@ -186,7 +186,7 @@
         </plugins>
     </build>
 
-  <reporting>
+    <reporting>
         <plugins>
             <!-- Project Info Reports -->
             <plugin>

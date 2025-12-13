@@ -1,19 +1,24 @@
 package pl.comp;
 
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
+import javafx.util.converter.IntegerStringConverter;
+import pl.comp.exceptions.ExceptionMessageProvider;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 
 public class MainController {
 
@@ -30,80 +35,85 @@ public class MainController {
     private Label difficultyLabel;
 
     @FXML
-    private Button startButton;
-
-    @FXML
-    private Button exitButton;
-
-    @FXML
     private Button showAuthors;
 
     @FXML
     private Label authorsLabel;
 
-    private Stage stage;
     private final FileSudokuBoardDao fileDao = new FileSudokuBoardDao("sudoku_boards");
 
     @FXML
     protected void initialize() {
-        // ComboBox для мов
-        languageComboBox.setItems(FXCollections.observableArrayList("English", "Polski"));
-        languageComboBox.setValue("English"); // дефолтна мова
-        LocaleManager.setLocale(Locale.ENGLISH); // встановлюємо дефолтну мову
 
-        languageComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
-            if ("English".equals(newVal)) {
-                LocaleManager.setLocale(Locale.ENGLISH);
-            } else {
-                LocaleManager.setLocale(new Locale("pl"));
-            }
-            updateTexts();
+        languageComboBox.getItems().addAll("English", "Polski");
+        languageComboBox.setValue(LocaleManager.getLocale().getLanguage().equals("pl") ? "Polski" : "English");
+
+        languageComboBox.setOnAction(e -> {
+            String selected = languageComboBox.getValue();
+            Locale newLocale = "Polski".equals(selected) ? new Locale("pl") : Locale.ENGLISH;
+
+            LocaleManager.setLocale(newLocale);
+            ExceptionMessageProvider.setLocale(newLocale);
+
+            reloadScene();
         });
 
-        // ComboBox для складності
-        difficultyComboBox.setItems(FXCollections.observableArrayList(DifficultyLevel.values()));
+        difficultyComboBox.setCellFactory(cb -> new ListCell<>() {
+            @Override
+            protected void updateItem(DifficultyLevel item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(LocaleManager.getMessage("difficulty." + item.name().toLowerCase()));
+                }
+            }
+        });
+
+        difficultyComboBox.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(DifficultyLevel item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(LocaleManager.getMessage("difficulty." + item.name().toLowerCase()));
+                }
+            }
+        });
+
+        difficultyComboBox.getItems().addAll(DifficultyLevel.values());
         difficultyComboBox.setValue(DifficultyLevel.EASY);
 
-        difficultyComboBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(DifficultyLevel object) {
-                if (object == null) {
-                    return "";
-                }
-                return switch (object) {
-                    case EASY -> LocaleManager.getMessage("difficulty.easy");
-                    case MEDIUM -> LocaleManager.getMessage("difficulty.medium");
-                    case HARD -> LocaleManager.getMessage("difficulty.hard");
-                };
-            }
-
-            @Override
-            public DifficultyLevel fromString(String string) {
-                return null;
-            }
-        });
-
-        updateTexts(); // початкове оновлення UI
-    }
-
-    public void setStage(Stage stage) {
-        this.stage = stage;
         updateTexts();
     }
 
-    public void updateTexts() {
+    private void updateTexts() {
         titleLabel.setText(LocaleManager.getMessage("main.title"));
         difficultyLabel.setText(LocaleManager.getMessage("main.chooseDifficulty"));
-        startButton.setText(LocaleManager.getMessage("main.start"));
-        exitButton.setText(LocaleManager.getMessage("main.exit"));
+
+        difficultyComboBox.getItems().setAll(DifficultyLevel.values());
+        difficultyComboBox.setValue(DifficultyLevel.EASY);
+
         showAuthors.setText(LocaleManager.getMessage("main.authors"));
+    }
 
-        DifficultyLevel selected = difficultyComboBox.getValue();
-        difficultyComboBox.setItems(FXCollections.observableArrayList(DifficultyLevel.values()));
-        difficultyComboBox.setValue(selected);
+    private void reloadScene() {
+        try {
+            Stage stage = (Stage) titleLabel.getScene().getWindow();
 
-        if (stage != null) {
-            stage.setTitle(LocaleManager.getMessage("main.title"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/pl/comp/main-menu.fxml"));
+            loader.setResources(LocaleManager.getBundle());
+
+            Parent root = loader.load();
+
+            stage.setScene(new Scene(root, 300, 350));
+
+            MainController controller = loader.getController();
+            controller.updateTexts();
+
+        } catch (IOException ex) {
+            ex.printStackTrace();
         }
     }
 
@@ -118,8 +128,8 @@ public class MainController {
         SudokuBoard board = new SudokuBoard(solver);
         board.solveGame();
         difficulty.removeFields(board);
-
         Stage stage = (Stage) difficultyComboBox.getScene().getWindow();
+
         showGameBoard(board, stage);
     }
 
@@ -138,23 +148,35 @@ public class MainController {
                 TextField cell = new TextField();
                 cell.setPrefSize(35, 35);
                 cell.setAlignment(Pos.CENTER);
-                cell.setStyle(((row / 3 + col / 3) % 2 == 0 ? "-fx-background-color: #f0f0f0;" :
-                        "-fx-background-color: white;")
-                        + "-fx-border-color: black;"
-                        + "-fx-border-width: " + ((row % 3 == 0) ? "1.5" : "0.5") + " "
-                        + ((col == 8) ? "1.5" : "0.5") + " "
-                        + ((row == 8) ? "1.5" : "0.5") + " "
-                        + ((col % 3 == 0) ? "1.5" : "0.5") + ";");
 
                 SudokuField field = board.getRow(row).getFields().get(col);
 
+                SudokuFieldBindingAdapter.bind(cell, field);
+
                 if (field.getFieldValue() != 0) {
-                    cell.setText(String.valueOf(field.getFieldValue()));
                     cell.setEditable(false);
                     fixed[row][col] = true;
+                    cell.setStyle(baseCellStyle(row, col) + " -fx-background-color: #ffffff;");
+                } else {
+                    UnaryOperator<TextFormatter.Change> filter = change -> {
+                        String newText = change.getControlNewText();
+                        return (newText.isEmpty() || newText.matches("[1-9]")) ? change : null;
+                    };
+                    cell.setTextFormatter(new TextFormatter<>(new IntegerStringConverter(), null, filter));
+                    cell.setStyle(baseCellStyle(row, col) + " -fx-background-color: #ffffff;");
                 }
 
-                SudokuFieldBindingAdapter.bind(cell, field, board, row, col);
+                final int r = row;
+                final int c = col;
+                cell.textProperty().addListener((obs, oldVal, newVal) -> {
+                    int val = 0;
+                    if (!newVal.isEmpty()) {
+                        val = Integer.parseInt(newVal);
+                    }
+                    board.set(r, c, val);
+                    validateBoard(board, cells, fixed);
+                });
+
                 cells[row][col] = cell;
                 grid.add(cell, col, row);
             }
@@ -166,14 +188,8 @@ public class MainController {
                 for (int c = 0; c < 9; c++) {
                     if (!fixed[r][c]) {
                         cells[r][c].setText("");
-                        String style = ((r / 3 + c / 3) % 2 == 0 ? "-fx-background-color: #f0f0f0;" : ""
-                                + "-fx-background-color: white;")
-                                + "-fx-border-color: black;"
-                                + "-fx-border-width: " + ((r % 3 == 0) ? "1.5" : "0.5") + " "
-                                + ((c == 8) ? "1.5" : "0.5") + " "
-                                + ((r == 8) ? "1.5" : "0.5") + " "
-                                + ((c % 3 == 0) ? "1.5" : "0.5") + ";";
-                        cells[r][c].setStyle(style);
+                        board.set(r, c, 0);
+                        cells[r][c].setStyle(baseCellStyle(r, c) + " -fx-background-color: #ffffff;");
                     }
                 }
             }
@@ -192,8 +208,73 @@ public class MainController {
         layout.setPadding(new Insets(10));
         layout.setAlignment(Pos.CENTER);
 
-        stage.setScene(new Scene(layout, 350, 550));
+        stage.setScene(new Scene(layout, 370, 550));
         stage.setTitle(LocaleManager.getMessage("game.title"));
+
+        validateBoard(board, cells, fixed);
+    }
+
+    private void validateBoard(SudokuBoard board, TextField[][] cells, boolean[][] fixed) {
+        boolean complete = true;
+
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                String style = baseCellStyle(r, c);
+                int val = board.get(r, c);
+
+                if (fixed[r][c]) {
+                    cells[r][c].setStyle(style + " -fx-background-color: #ffffff;");
+                    continue;
+                }
+
+                if (val == 0) {
+                    cells[r][c].setStyle(style + " -fx-background-color: #ffffff;");
+                    complete = false;
+                } else {
+                    boolean valid = isCellValid(board, r, c, val);
+                    cells[r][c].setStyle(
+                            style + (valid ? " -fx-background-color: #ccffcc;" : " -fx-background-color: #ffcccc;")
+                    );
+                }
+            }
+        }
+
+        if (complete) {
+            Alert alert = board.isBoardValid()
+                    ? new Alert(Alert.AlertType.INFORMATION, LocaleManager.getMessage("alert.win"))
+                    : new Alert(Alert.AlertType.WARNING, LocaleManager.getMessage("alert.error"));
+            alert.show();
+        }
+    }
+
+    private boolean isCellValid(SudokuBoard board, int r, int c, int val) {
+        for (int i = 0; i < 9; i++) {
+            if (i != c && board.get(r, i) == val) {
+                return false;
+            }
+            if (i != r && board.get(i, c) == val) {
+                return false;
+            }
+        }
+
+        int startRow = (r / 3) * 3;
+        int startCol = (c / 3) * 3;
+        for (int i = startRow; i < startRow + 3; i++) {
+            for (int j = startCol; j < startCol + 3; j++) {
+                if ((i != r || j != c) && board.get(i, j) == val) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private String baseCellStyle(int row, int col) {
+        return "-fx-border-color: #000000; -fx-border-width: "
+                + (row % 3 == 0 ? "2" : "1") + "px "
+                + (col % 3 == 2 ? "2" : "1") + "px "
+                + (row % 3 == 2 ? "2" : "1") + "px "
+                + (col % 3 == 0 ? "2" : "1") + "px;";
     }
 
     private void saveBoard(Stage stage, SudokuBoard board) {
@@ -211,7 +292,8 @@ public class MainController {
             try {
                 fileDao.write(file.getAbsolutePath(), board);
             } catch (Exception ex) {
-                new Alert(Alert.AlertType.ERROR, "Failed to save board: " + ex.getMessage()).show();
+                new Alert(Alert.AlertType.ERROR,
+                        LocaleManager.getMessage("game.save") + " failed: " + ex.getMessage()).show();
             }
         }
     }
@@ -232,24 +314,27 @@ public class MainController {
                 SudokuBoard board = fileDao.read(file.getAbsolutePath());
                 showGameBoard(board, stage);
             } catch (Exception ex) {
-                new Alert(Alert.AlertType.ERROR, "Failed to load board: " + ex.getMessage()).show();
+                new Alert(Alert.AlertType.ERROR,
+                        LocaleManager.getMessage("game.load") + " failed: " + ex.getMessage()).show();
             }
         }
     }
 
-    @FXML
-    private void showAuthors() {
-        authorsLabel.setText(LocaleManager.getAuthors());
-    }
-
     private void showMainMenu(Stage stage) {
-        stage.setScene(difficultyComboBox.getScene());
+        Scene scene = difficultyComboBox.getScene();
+        stage.setScene(scene);
         stage.setTitle(LocaleManager.getMessage("main.title"));
     }
 
     @FXML
+    protected void showAuthors() {
+        List<String> authors = AppResources.getAuthors();
+        String authorsText = String.join(", ", authors);
+        authorsLabel.setText(authorsText);
+    }
+
+    @FXML
     protected void exitGame() {
-        Stage stage = (Stage) difficultyComboBox.getScene().getWindow();
-        stage.close();
+        ((Stage) difficultyComboBox.getScene().getWindow()).close();
     }
 }

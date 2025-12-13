@@ -1,48 +1,68 @@
 package pl.comp;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.adapter.JavaBeanIntegerProperty;
+import javafx.beans.property.adapter.JavaBeanIntegerPropertyBuilder;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.util.StringConverter;
 
 import java.util.function.UnaryOperator;
 
 public class SudokuFieldBindingAdapter {
 
-    public static void bind(TextField textField, SudokuField field, SudokuBoard board, int row, int col) {
+    /**
+     * Dwustronne wiązanie TextField <-> SudokuField (JavaBean).
+     * Dozwolone wartości: 1-9, puste pole = 0.
+     *
+     * @param textField The JavaFX TextField to bind to the SudokuField.
+     * @param field The SudokuField instance to bind to the TextField.
+     * @throws RuntimeException If the binding cannot be created due to a reflection error.
+     */
+    public static void bind(TextField textField, SudokuField field) {
+        try {
+            // JavaBean binding do modelu
+            JavaBeanIntegerProperty fieldProperty =
+                    JavaBeanIntegerPropertyBuilder.create()
+                            .bean(field)
+                            .name("fieldValue")
+                            .build();
 
-        UnaryOperator<TextFormatter.Change> filter = change -> {
-            String newText = change.getControlNewText();
-            if (newText.isEmpty() || newText.matches("[1-9]")) {
-                return change;
-            }
-            return null;
-        };
+            // Własny konwerter: 0 <-> ""
+            StringConverter<Integer> converter = new StringConverter<>() {
+                @Override
+                public String toString(Integer value) {
+                    return (value == null || value == 0) ? "" : value.toString();
+                }
 
-        TextFormatter<String> textFormatter = new TextFormatter<>(filter);
-        textField.setTextFormatter(textFormatter);
+                @Override
+                public Integer fromString(String string) {
+                    if (string == null || string.isBlank()) {
+                        return 0;
+                    }
+                    return Integer.valueOf(string);
+                }
+            };
 
-        textField.textProperty().addListener((obs, oldVal, newVal) -> {
-            int val = newVal.isEmpty() ? 0 : Integer.parseInt(newVal);
+            // Walidacja: tylko 1-9 lub pusto
+            UnaryOperator<TextFormatter.Change> filter = change -> {
+                String newText = change.getControlNewText();
+                return newText.matches("[1-9]?") ? change : null;
+            };
 
-            field.setFieldValue(0);
+            // TextFormatter spina walidację + konwersję
+            TextFormatter<Integer> formatter =
+                    new TextFormatter<>(converter, field.getFieldValue(), filter);
 
-            boolean valid = (val == 0) || board.isValid(row, col, val);
+            textField.setTextFormatter(formatter);
 
-            field.setFieldValue(val);
+            Bindings.bindBidirectional(
+                    formatter.valueProperty(),
+                    fieldProperty.asObject()
+            );
 
-            if (val == 0) {
-                textField.setStyle("-fx-control-inner-background: white;");
-            } else if (valid) {
-                textField.setStyle("-fx-control-inner-background: #b6fcb6;"); // зелений
-            } else {
-                textField.setStyle("-fx-control-inner-background: #ff9999;"); // червоний
-            }
-        });
-
-        field.valueProperty().addListener((obs, oldVal, newVal) -> {
-            String txt = newVal.intValue() == 0 ? "" : String.valueOf(newVal);
-            if (!textField.getText().equals(txt)) {
-                textField.setText(txt);
-            }
-        });
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException("Failed to bind SudokuField", e);
+        }
     }
 }
