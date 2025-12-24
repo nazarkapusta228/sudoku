@@ -3,3 +3,59 @@
 2025-12-13 17:43:10 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
 2025-12-13 17:43:10 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
 2025-12-13 17:43:10 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-17 09:30:33 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-17 09:30:50 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-17 09:31:05 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-17 09:31:05 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-17 09:31:05 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-17 09:31:28 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard saved to file: C:\Users\maksi\IdeaProjects\SudokuGameProject\sudoku_boards\plansza1.sudoku
+2025-12-17 09:31:32 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-17 09:31:32 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-17 09:31:32 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-17 09:31:43 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard loaded from file: C:\Users\maksi\IdeaProjects\SudokuGameProject\sudoku_boards\plansza1.sudoku
+2025-12-17 09:36:32 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-17 09:36:39 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-17 09:36:43 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-17 09:36:43 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-17 09:36:43 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 20:58:43 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 20:59:03 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 20:59:04 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 20:59:05 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 20:59:09 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 20:59:15 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 20:59:15 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 20:59:15 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 20:59:15 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 20:59:53 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard saved to file: C:\Users\maksi\IdeaProjects\SudokuGameProject\sudoku_boards\gra1.sudoku
+2025-12-24 20:59:59 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 20:59:59 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 20:59:59 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 21:00:06 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard loaded from file: C:\Users\maksi\IdeaProjects\SudokuGameProject\sudoku_boards\gra1.sudoku
+2025-12-24 21:00:37 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 21:00:37 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 21:00:37 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 22:29:49 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 22:29:49 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 22:29:49 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 22:30:46 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 22:30:46 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 22:30:46 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 22:34:22 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 22:34:22 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 22:34:22 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 22:34:46 INFO  pl.comp.SudokuBoardDaoFactory - Creating FileSudokuBoardDao for directory: sudoku_boards
+2025-12-24 22:34:46 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 22:34:46 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard saved to file: gra2.sudoku
+2025-12-24 22:34:46 INFO  pl.comp.FileSudokuBoardDao - FileSudokuBoardDao is now closed
+2025-12-24 22:34:59 INFO  pl.comp.SudokuBoardDaoFactory - Creating FileSudokuBoardDao for directory: sudoku_boards
+2025-12-24 22:34:59 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 22:34:59 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard loaded from file: gra2.sudoku
+2025-12-24 22:34:59 INFO  pl.comp.FileSudokuBoardDao - FileSudokuBoardDao is now closed
+2025-12-24 22:35:04 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2025-12-24 22:35:04 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2025-12-24 22:35:04 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2025-12-24 22:35:09 INFO  pl.comp.SudokuBoardDaoFactory - Creating FileSudokuBoardDao for directory: sudoku_boards
+2025-12-24 22:35:09 INFO  pl.comp.FileSudokuBoardDao - Directory created or already exists: sudoku_boards
+2025-12-24 22:35:09 INFO  pl.comp.FileSudokuBoardDao - SudokuBoard loaded from file: gra2.sudoku
+2025-12-24 22:35:09 INFO  pl.comp.FileSudokuBoardDao - FileSudokuBoardDao is now closed

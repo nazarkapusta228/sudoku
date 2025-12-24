@@ -40,8 +40,6 @@ public class MainController {
     @FXML
     private Label authorsLabel;
 
-    private final FileSudokuBoardDao fileDao = new FileSudokuBoardDao("sudoku_boards");
-
     @FXML
     protected void initialize() {
 
@@ -84,18 +82,6 @@ public class MainController {
 
         difficultyComboBox.getItems().addAll(DifficultyLevel.values());
         difficultyComboBox.setValue(DifficultyLevel.EASY);
-
-        updateTexts();
-    }
-
-    private void updateTexts() {
-        titleLabel.setText(LocaleManager.getMessage("main.title"));
-        difficultyLabel.setText(LocaleManager.getMessage("main.chooseDifficulty"));
-
-        difficultyComboBox.getItems().setAll(DifficultyLevel.values());
-        difficultyComboBox.setValue(DifficultyLevel.EASY);
-
-        showAuthors.setText(LocaleManager.getMessage("main.authors"));
     }
 
     private void reloadScene() {
@@ -108,9 +94,6 @@ public class MainController {
             Parent root = loader.load();
 
             stage.setScene(new Scene(root, 300, 350));
-
-            MainController controller = loader.getController();
-            controller.updateTexts();
 
         } catch (IOException ex) {
             ex.printStackTrace();
@@ -282,20 +265,26 @@ public class MainController {
         fileChooser.setTitle(LocaleManager.getMessage("game.save"));
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Sudoku files", "*.sudoku"));
 
-        File initialDir = new File(fileDao.getDirectoryPath());
-        if (initialDir.exists()) {
-            fileChooser.setInitialDirectory(initialDir);
+        File initialDir = new File("sudoku_boards");
+        if (!initialDir.exists()) {
+            initialDir.mkdirs();
         }
+        fileChooser.setInitialDirectory(initialDir);
 
         File file = fileChooser.showSaveDialog(stage);
+
         if (file != null) {
-            try {
-                fileDao.write(file.getAbsolutePath(), board);
+            try (Dao<SudokuBoard> dao =
+                         SudokuBoardDaoFactory.getFileDao("sudoku_boards")) {
+
+                dao.write(file.getName(), board);
+
             } catch (Exception ex) {
                 new Alert(Alert.AlertType.ERROR,
                         LocaleManager.getMessage("game.save") + " failed: " + ex.getMessage()).show();
             }
         }
+
     }
 
     private void loadBoard(Stage stage) {
@@ -303,21 +292,27 @@ public class MainController {
         fileChooser.setTitle(LocaleManager.getMessage("game.load"));
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Sudoku files", "*.sudoku"));
 
-        File initialDir = new File(fileDao.getDirectoryPath());
-        if (initialDir.exists()) {
-            fileChooser.setInitialDirectory(initialDir);
+        File initialDir = new File("sudoku_boards");
+        if (!initialDir.exists()) {
+            initialDir.mkdirs();
         }
+        fileChooser.setInitialDirectory(initialDir);
 
         File file = fileChooser.showOpenDialog(stage);
+
         if (file != null) {
-            try {
-                SudokuBoard board = fileDao.read(file.getAbsolutePath());
+            try (Dao<SudokuBoard> dao =
+                         SudokuBoardDaoFactory.getFileDao("sudoku_boards")) {
+
+                SudokuBoard board = dao.read(file.getName());
                 showGameBoard(board, stage);
+
             } catch (Exception ex) {
                 new Alert(Alert.AlertType.ERROR,
                         LocaleManager.getMessage("game.load") + " failed: " + ex.getMessage()).show();
             }
         }
+
     }
 
     private void showMainMenu(Stage stage) {

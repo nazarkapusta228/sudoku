@@ -21,14 +21,12 @@ public class SudokuFieldBindingAdapter {
      */
     public static void bind(TextField textField, SudokuField field) {
         try {
-            // JavaBean binding do modelu
             JavaBeanIntegerProperty fieldProperty =
                     JavaBeanIntegerPropertyBuilder.create()
                             .bean(field)
                             .name("fieldValue")
                             .build();
 
-            // Własny konwerter: 0 <-> ""
             StringConverter<Integer> converter = new StringConverter<>() {
                 @Override
                 public String toString(Integer value) {
@@ -44,13 +42,11 @@ public class SudokuFieldBindingAdapter {
                 }
             };
 
-            // Walidacja: tylko 1-9 lub pusto
             UnaryOperator<TextFormatter.Change> filter = change -> {
                 String newText = change.getControlNewText();
                 return newText.matches("[1-9]?") ? change : null;
             };
 
-            // TextFormatter spina walidację + konwersję
             TextFormatter<Integer> formatter =
                     new TextFormatter<>(converter, field.getFieldValue(), filter);
 
