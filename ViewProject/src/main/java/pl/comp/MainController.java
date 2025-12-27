@@ -12,12 +12,14 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.converter.IntegerStringConverter;
+import pl.comp.exceptions.DataAccessException;
 import pl.comp.exceptions.ExceptionMessageProvider;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 public class MainController {
@@ -42,7 +44,6 @@ public class MainController {
 
     @FXML
     protected void initialize() {
-
         languageComboBox.getItems().addAll("English", "Polski");
         languageComboBox.setValue(LocaleManager.getLocale().getLanguage().equals("pl") ? "Polski" : "English");
 
@@ -184,14 +185,21 @@ public class MainController {
         Button loadButton = new Button(LocaleManager.getMessage("game.load"));
         loadButton.setOnAction(e -> loadBoard(stage));
 
+        Button saveToDbButton = new Button(LocaleManager.getMessage("game.save.db"));
+        saveToDbButton.setOnAction(e -> saveToDatabase(board));
+
+        Button loadFromDbButton = new Button(LocaleManager.getMessage("game.load.db"));
+        loadFromDbButton.setOnAction(e -> loadFromDatabase(stage));
+
         Button backButton = new Button(LocaleManager.getMessage("game.back"));
         backButton.setOnAction(e -> showMainMenu(stage));
 
-        VBox layout = new VBox(10, grid, clearButton, saveButton, loadButton, backButton);
+        VBox layout = new VBox(10, grid, clearButton, saveButton, loadButton,
+                saveToDbButton, loadFromDbButton, backButton);
         layout.setPadding(new Insets(10));
         layout.setAlignment(Pos.CENTER);
 
-        stage.setScene(new Scene(layout, 370, 550));
+        stage.setScene(new Scene(layout, 370, 600));
         stage.setTitle(LocaleManager.getMessage("game.title"));
 
         validateBoard(board, cells, fixed);
@@ -274,17 +282,17 @@ public class MainController {
         File file = fileChooser.showSaveDialog(stage);
 
         if (file != null) {
-            try (Dao<SudokuBoard> dao =
-                         SudokuBoardDaoFactory.getFileDao("sudoku_boards")) {
-
+            try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getFileDao(file.getAbsolutePath())) {
                 dao.write(file.getName(), board);
-
+                showAlert(Alert.AlertType.INFORMATION,
+                        LocaleManager.getMessage("success"),
+                        LocaleManager.getMessage("game.save.success") + ": " + file.getName());
             } catch (Exception ex) {
-                new Alert(Alert.AlertType.ERROR,
-                        LocaleManager.getMessage("game.save") + " failed: " + ex.getMessage()).show();
+                showAlert(Alert.AlertType.ERROR,
+                        LocaleManager.getMessage("error"),
+                        LocaleManager.getMessage("game.save") + " failed: " + ex.getMessage());
             }
         }
-
     }
 
     private void loadBoard(Stage stage) {
@@ -301,18 +309,100 @@ public class MainController {
         File file = fileChooser.showOpenDialog(stage);
 
         if (file != null) {
-            try (Dao<SudokuBoard> dao =
-                         SudokuBoardDaoFactory.getFileDao("sudoku_boards")) {
-
+            try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getFileDao(file.getAbsolutePath())) {
                 SudokuBoard board = dao.read(file.getName());
                 showGameBoard(board, stage);
-
             } catch (Exception ex) {
-                new Alert(Alert.AlertType.ERROR,
-                        LocaleManager.getMessage("game.load") + " failed: " + ex.getMessage()).show();
+                showAlert(Alert.AlertType.ERROR,
+                        LocaleManager.getMessage("error"),
+                        LocaleManager.getMessage("game.load") + " failed: " + ex.getMessage());
             }
         }
+    }
 
+    /**
+     * Зберегти дошку в базу даних.
+     */
+    private void saveToDatabase(SudokuBoard board) {
+        TextInputDialog dialog = new TextInputDialog("board_" + System.currentTimeMillis());
+        dialog.setTitle(LocaleManager.getMessage("game.save.db"));
+        dialog.setHeaderText(LocaleManager.getMessage("dialog.save.db.header"));
+        dialog.setContentText(LocaleManager.getMessage("dialog.save.db.content"));
+
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(boardName -> {
+            // ВИПРАВЛЕННЯ: використано try-with-resources
+            try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getDatabaseDao()) {
+                if (dao == null) {
+                    showAlert(Alert.AlertType.ERROR,
+                            "Database Error",
+                            "Cannot connect to database. Check database.properties");
+                    return;
+                }
+
+                dao.write(boardName, board);
+                showAlert(Alert.AlertType.INFORMATION,
+                        "Success",
+                        "Board saved to database: " + boardName);
+            } catch (DataAccessException e) {
+                showAlert(Alert.AlertType.ERROR,
+                        "Database Error",
+                        "Failed to save to database: " + e.getMessage());
+            } catch (Exception e) {
+                showAlert(Alert.AlertType.ERROR,
+                        "Error",
+                        "Unexpected error: " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * Завантажити дошку з бази даних.
+     */
+    private void loadFromDatabase(Stage stage) {
+        try (Dao<SudokuBoard> dao = SudokuBoardDaoFactory.getDatabaseDao()) {
+            if (dao == null) {
+                showAlert(Alert.AlertType.ERROR,
+                        "Database Error",
+                        "Cannot connect to database. Check database.properties");
+                return;
+            }
+
+            List<String> availableBoards = dao.names();
+
+            if (availableBoards.isEmpty()) {
+                showAlert(Alert.AlertType.WARNING,
+                        LocaleManager.getMessage("warning"),
+                        LocaleManager.getMessage("database.empty"));
+                return;
+            }
+
+            ChoiceDialog<String> dialog = new ChoiceDialog<>(availableBoards.get(0), availableBoards);
+            dialog.setTitle(LocaleManager.getMessage("game.load.db"));
+            dialog.setHeaderText(LocaleManager.getMessage("dialog.load.db.header"));
+            dialog.setContentText(LocaleManager.getMessage("dialog.load.db.content"));
+
+            Optional<String> result = dialog.showAndWait();
+            result.ifPresent(boardName -> {
+                try (Dao<SudokuBoard> innerDao = SudokuBoardDaoFactory.getDatabaseDao()) {
+                    SudokuBoard board = innerDao.read(boardName);
+                    showGameBoard(board, stage);
+                } catch (Exception e) {
+                    showAlert(Alert.AlertType.ERROR,
+                            LocaleManager.getMessage("error"),
+                            LocaleManager.getMessage("game.load.db.failed") + ": " + e.getMessage());
+                }
+            });
+
+        } catch (DataAccessException e) {
+            showAlert(Alert.AlertType.ERROR,
+                    LocaleManager.getMessage("error"),
+                    LocaleManager.getMessage("database.connection.failed") + ": " + e.getMessage());
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR,
+                    "Error",
+                    "Unexpected error: " + e.getMessage());
+        }
     }
 
     private void showMainMenu(Stage stage) {
@@ -331,5 +421,16 @@ public class MainController {
     @FXML
     protected void exitGame() {
         ((Stage) difficultyComboBox.getScene().getWindow()).close();
+    }
+
+    /**
+     * Допоміжний метод для показу сповіщень.
+     */
+    private void showAlert(Alert.AlertType alertType, String title, String message) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

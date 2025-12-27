@@ -29,5 +29,6 @@
 
         <Button fx:id="showAuthors" text="Show Authors" onAction="#showAuthors"/>
         <Label fx:id="authorsLabel" text="" />
+
     </children>
 </VBox>
