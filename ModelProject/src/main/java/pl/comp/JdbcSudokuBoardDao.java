@@ -9,11 +9,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.logging.Logger;
 
-/**
- * JDBC реалізація Dao для SudokuBoard з використанням PostgreSQL.
- * Компонент реалізує AutoCloseable та має метод finalize() для безпечного
- * звільнення ресурсів.
- */
+
 @SuppressWarnings({"deprecation", "removal"})
 public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
     private static final Logger LOGGER = Logger.getLogger(JdbcSudokuBoardDao.class.getName());
@@ -22,13 +18,7 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
     private final SudokuSolver solver;
     private boolean closed = false;
 
-    /**
-     * Конструктор для створення DAO з заданим солвером.
-     *
-     * @param solver солвер для створення нових дошок
-     * @throws DataAccessException якщо не вдається підключитися до бази даних
-     * @throws IllegalArgumentException якщо solver дорівнює null
-     */
+
     public JdbcSudokuBoardDao(SudokuSolver solver) throws DataAccessException {
         if (solver == null) {
             throw new IllegalArgumentException("Solver cannot be null");
@@ -39,12 +29,7 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
         LOGGER.info("JdbcSudokuBoardDao created");
     }
 
-    /**
-     * Встановлює з'єднання з базою даних PostgreSQL.
-     *
-     * @return з'єднання з базою даних
-     * @throws DataAccessException якщо не вдається підключитися до бази даних
-     */
+
     private Connection connectToDatabase() throws DataAccessException {
         try {
             Properties props = new Properties();
@@ -84,32 +69,20 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
         }
     }
 
-    /**
-     * Починає нову транзакцію.
-     *
-     * @throws SQLException якщо виникає помилка SQL
-     */
+
     private void beginTransaction() throws SQLException {
         if (connection.getAutoCommit()) {
             connection.setAutoCommit(false);
         }
     }
 
-    /**
-     * Фіксує транзакцію.
-     *
-     * @throws SQLException якщо виникає помилка SQL
-     */
+
     private void commitTransaction() throws SQLException {
         connection.commit();
         // НЕ вмикаємо автокоміт тут - залишаємо як було
     }
 
-    /**
-     * Відкатує транзакцію.
-     *
-     * @throws SQLException якщо виникає помилка SQL
-     */
+
     private void rollbackTransaction() throws SQLException {
         if (!connection.getAutoCommit()) {
             connection.rollback();
@@ -332,15 +305,6 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
         }
     }
 
-    /**
-     * Фіналізатор для безпечного закриття ресурсів.
-     * Викликається збирачем сміття, якщо close() не був викликаний явно.
-     *
-     * @throws Throwable якщо виникає помилка під час закриття
-     * @deprecated З Java 9 метод finalize() deprecated,
-     *     але завдання вимагає його реалізації. У реальних проектах
-     *     використовуйте try-with-resources або Cleaner API.
-     */
     @SuppressWarnings("checkstyle:com.puppycrawl.tools.checkstyle.checks.coding.NoFinalizerCheck")
     @Override
     @Deprecated
@@ -360,35 +324,21 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
 
     // ========== ДОПОМІЖНІ МЕТОДИ ==========
 
-    /**
-     * Перевіряє, чи назва дошки валідна.
-     *
-     * @param boardName назва дошки
-     * @throws IllegalArgumentException якщо назва null або порожня
-     */
+
     private void validateBoardName(String boardName) {
         if (boardName == null || boardName.trim().isEmpty()) {
             throw new IllegalArgumentException("Board name cannot be null or empty");
         }
     }
 
-    /**
-     * Перевіряє, чи DAO не закритий.
-     *
-     * @throws DataAccessException якщо DAO закритий
-     */
+
     private void checkIfClosed() throws DataAccessException {
         if (closed) {
             throw new DataAccessException("database.dao.closed");
         }
     }
 
-    /**
-     * Безпечно закриває ресурси бази даних.
-     *
-     * @param rs ResultSet для закриття
-     * @param stmt Statement для закриття
-     */
+
     private void closeResources(ResultSet rs, Statement stmt) {
         if (rs != null) {
             try {
@@ -407,21 +357,12 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
         }
     }
 
-    /**
-     * Перевіряє, чи DAO закритий.
-     *
-     * @return true якщо DAO закритий, false якщо ні
-     */
+
     public boolean isClosed() {
         return closed;
     }
 
-    /**
-     * Перевіряє, чи з'єднання з базою даних активне.
-     *
-     * @return true якщо з'єднання активне, false якщо ні
-     * @throws DataAccessException якщо не вдається перевірити з'єднання
-     */
+
     public boolean isConnectionValid() throws DataAccessException {
         if (closed || connection == null) {
             return false;
@@ -434,12 +375,7 @@ public class JdbcSudokuBoardDao implements Dao<SudokuBoard>, AutoCloseable {
         }
     }
 
-    /**
-     * Видаляє дошку з бази даних.
-     *
-     * @param boardName назва дошки для видалення
-     * @throws DataAccessException якщо не вдається видалити дошку
-     */
+
     public void delete(String boardName) throws DataAccessException {
         validateBoardName(boardName);
         checkIfClosed();
