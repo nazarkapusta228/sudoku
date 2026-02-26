@@ -171,3 +171,17 @@ java.nio.file.FileAlreadyExistsException: C:\Users\nazar\IdeaProjects\sudoku\sud
 2025-12-27 22:16:08 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
 2025-12-27 22:16:08 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
 2025-12-27 22:16:12 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:24 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:24 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2026-01-13 23:43:24 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2026-01-13 23:43:30 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:35 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:38 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:42 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:50 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-01-13 23:43:50 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2026-01-13 23:43:50 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
+2026-01-13 23:43:54 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-02-26 18:23:22 INFO  pl.comp.SudokuBoard - Creating a new SudokuBoard instance
+2026-02-26 18:23:22 INFO  pl.comp.BacktrackingSudokuSolver - Starting to solve Sudoku board
+2026-02-26 18:23:22 INFO  pl.comp.BacktrackingSudokuSolver - Sudoku board solved successfully
